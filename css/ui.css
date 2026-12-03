@@ -46,6 +46,7 @@ button { font: inherit; color: inherit; }
 .btn-red { background: var(--red); color: #fff; }
 .btn-green { background: var(--green); color: #fff; }
 .btn-gray { background: #9aa7ad; }
+.btn-orange { background: #ff9a3c; color: var(--ink); }
 .press { transition: transform .06s, box-shadow .06s; }
 .press:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink), inset 0 -3px 0 rgba(0, 0, 0, .18); }
 .btn:disabled { filter: grayscale(.8) brightness(.7); cursor: default; }
@@ -330,10 +331,13 @@ body:not([data-role="imp"]) .only-imp, body.ghost .only-imp, body.ghost #btn-rep
 .fake-box .pbar-track { width: 100%; }
 .end { z-index: 75; overflow: auto; justify-content: flex-start; padding-top: 40px; }
 .end.crew { background: #16336f; } .end.imp { background: #5e0f1c; }
+.end.none { background: #1d4a44; }   /* 선생님이 끝내고 정체 공개 (승부 없음) */
 .end-big { font-family: var(--title); font-size: clamp(54px, 10vw, 100px); color: var(--yellow); -webkit-text-stroke: 10px var(--ink); paint-order: stroke fill; text-shadow: 0 8px 0 var(--ink); }
 .end-reason { font-size: 20px; font-weight: 700; }
 .end-me { font-family: var(--title); font-size: 40px; padding: 4px 26px; border: 5px solid var(--ink); border-radius: 14px; }
 .end-me.win { background: var(--green); } .end-me.lose { background: #59646b; }
+.end-me.role { background: rgba(0, 0, 0, .35); font-size: 34px; }   /* 승부 없음: 이기고 진 띠로 보이지 않게, 역할 이름에만 색 */
+.end-me.role b { font-weight: 400; } .end-me.role b.imp { color: #ff8a8a; } .end-me.role b.crew { color: #8ec5ff; }
 .end-imps { font-size: 20px; } .end-imps b { color: #ff8a8a; font-family: var(--title); font-weight: 400; font-size: 24px; }
 .end-grid { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 980px; }
 .end-p { display: flex; flex-direction: column; align-items: center; width: 92px; background: rgba(0, 0, 0, .3); border: 3px solid var(--ink); border-radius: 10px; padding: 4px; }

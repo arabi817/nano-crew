@@ -39,15 +39,19 @@ export function showKilled(myAvatar = '') {
 
 export function showEnd({ winner, reveal, players, myId, myTasks, done, free = false }) {
   document.querySelector('.fx-ov.end')?.remove();
+  const stop = winner.team === 'none';   // 선생님이 [끝내고 정체 공개]로 끝냄 → 이기고 진 팀 없음
   const myRole = reveal?.[myId], won = myRole && ((winner.team === 'imp') === (myRole === 'imp'));
+  const meLine = !myRole ? ''
+    : stop ? `<div class="end-me role">나는 <b class="${myRole}">${myRole === 'imp' ? '바이러스' : '크루원'}</b>${myRole === 'imp' ? '였어요' : '이었어요'}</div>`
+    : `<div class="end-me ${won ? 'win' : 'lose'}">${won ? '이겼어요!' : '졌어요'}</div>`;
   const imps = Object.entries(reveal || {}).filter(([, r]) => r === 'imp').map(([id]) => id);
   const list = Object.keys(reveal || {}).sort((a, b) => (reveal[a] === 'imp' ? 0 : 1) - (reveal[b] === 'imp' ? 0 : 1));
   const fin = t => (+done?.[t] || 0) >= stepCount(t);
   const mine = (myTasks || []).map(t => `<li class="${fin(t) ? 'ok' : ''}">${esc(missionName(t))} ${fin(t) ? '완료' : '못 함'}</li>`).join('');
-  overlay('end ' + (winner.team === 'imp' ? 'imp' : 'crew'), `
-    <div class="end-big">${winner.team === 'imp' ? '바이러스 승리' : '크루원 승리'}</div>
-    <div class="end-reason">${esc(winner.reason)}</div>
-    ${myRole ? `<div class="end-me ${won ? 'win' : 'lose'}">${won ? '이겼어요!' : '졌어요'}</div>` : ''}
+  overlay('end ' + (stop ? 'none' : winner.team === 'imp' ? 'imp' : 'crew'), `
+    <div class="end-big">${stop ? '정체 공개!' : winner.team === 'imp' ? '바이러스 승리' : '크루원 승리'}</div>
+    <div class="end-reason">${esc(winner.reason)}${stop ? ' · 승부 없음' : ''}</div>
+    ${meLine}
     <div class="end-imps">바이러스는 ${imps.map(id => `<b>${esc(nickOf(players[id]) || '?')}</b>`).join(', ') || '없었어요'}</div>
     <div class="end-grid">${list.map(id => `<div class="end-p ${reveal[id]}">${avatarOf(players[id], 52)}<span>${esc(nickOf(players[id]) || '?')}</span><small>${reveal[id] === 'imp' ? '바이러스' : '크루원'}</small></div>`).join('')}</div>
     ${myRole === 'crew' && mine ? `<div class="end-mine"><b>내가 한 미션</b><ul>${mine}</ul></div>` : ''}

@@ -68,6 +68,7 @@ function openRoom(c) {
   $('#btn-again').onclick = () => judge.resetToLobby();
   $('#btn-pause').onclick = () => judge.togglePause();
   $('#btn-force').onclick = () => judge.forceMeeting();
+  $('#btn-reveal').onclick = () => { if (confirm('지금 판을 끝내고 누가 바이러스였는지 모두에게 공개할까요?')) judge.stopAndReveal(); };
   $('#hm-hand').onclick = () => judge.setHandMode(!judge.game.handMode);
   $('#set-steps').onclick = e => {
     const b = e.target.closest('[data-k]'); if (!b) return;
@@ -229,12 +230,16 @@ function showEject(m) {
 
 function drawEnd() {
   const g = judge.game, w = g.winner; if (!w) return;
-  if (!$('#ev-big').dataset.at || $('#ev-big').dataset.at !== String(w.at)) { $('#ev-big').dataset.at = w.at; sfx('win'); }
-  $('#ev-big').textContent = w.team === 'imp' ? '바이러스 승리' : '크루원 승리';
+  const stop = w.team === 'none';   // 선생님이 [끝내고 정체 공개]로 끝냄 (승부 없음)
+  if (!$('#ev-big').dataset.at || $('#ev-big').dataset.at !== String(w.at)) { $('#ev-big').dataset.at = w.at; sfx(stop ? 'start' : 'win'); }
+  $('#ev-big').textContent = stop ? '정체 공개!' : w.team === 'imp' ? '바이러스 승리' : '크루원 승리';
   document.querySelector('.end-view').className = 'end-view hv-ended ' + w.team;
-  $('#ev-reason').textContent = w.reason;
+  const p = g.progress;
+  $('#ev-reason').textContent = stop ? `${w.reason} · 승부 없음${p?.t ? ` · 미션 ${Math.round(p.d / p.t * 100)}% 진행` : ''}` : w.reason;
   const reveal = g.reveal || {}, players = judge.players;
   const ids = Object.keys(reveal).filter(id => players[id]).sort((a, b) => (reveal[a] === 'imp' ? 0 : 1) - (reveal[b] === 'imp' ? 0 : 1));
+  const imps = ids.filter(id => reveal[id] === 'imp');   // 뒷자리에서도 보이게 큰 글씨로
+  $('#ev-imps').innerHTML = `바이러스는 ${imps.map(id => `<b>${esc(nickOf(players[id]))}</b>`).join(', ') || '없었어요'}`;
   $('#ev-grid').innerHTML = ids.map(id => `<div class="end-p ${reveal[id]}">${avatarOf(players[id], 64)}<span>${esc(nickOf(players[id]))}</span><small>${reveal[id] === 'imp' ? '바이러스' : '크루원'}${g.ejected?.[id] ? ' · 추방' : g.dead?.[id] ? ' · 쓰러짐' : ''}</small></div>`).join('');
 }
 
@@ -279,7 +284,10 @@ async function kick(id) {
 }
 
 async function endRoom() {
-  if (!confirm('판을 끝낼까요? 이 방의 데이터가 모두 지워져요.')) return;
+  const playing = judge?.meta?.state === 'playing';
+  if (!confirm(playing
+    ? '정체를 공개하지 않고 방을 지울까요?\n누가 바이러스였는지 보여 주려면 [끝내고 정체 공개]를 먼저 누르세요.'
+    : '판을 끝낼까요? 이 방의 데이터가 모두 지워져요.')) return;
   judge?.stop(); judge = null;
   await db.remove(P.room(code));
   leave('방을 지웠어요');

@@ -72,6 +72,8 @@ export class Judge {
       if (isImp) { priv[id].mates = imps.filter(x => x !== id); priv[id].killReadyAt = now + REVEAL_MS + s.killCd * 1000; }
     }
     const crewTasks = ids.filter(id => !imps.includes(id)).reduce((n, id) => n + priv[id].tasks.length, 0);
+    // 회의 진행 기록을 비워요 (지난 판을 회의 도중에 끝냈으면 '1:ox'가 남아 새 판 첫 회의가 멈출 수 있어요)
+    this.stepKey = ''; this.allVotedAt = 0;
     await this.db.update(this.R, {
       private: priv, done: null, meet: null, req: null, vis: null, sabHold: null,
       game: { round: 0, impCount: nImp, revealUntil: now + REVEAL_MS, progress: { d: 0, t: crewTasks }, members: Object.fromEntries(ids.map(id => [id, true])) },
@@ -282,15 +284,22 @@ export class Judge {
   endGame(w) {
     const reveal = {};
     for (const id of this.ids()) reveal[id] = this.roleOf(id);
-    this.game.winner = w;
+    this.game.winner = w; this.game.sab = null;
     this.db.update(this.R, {
       'game/winner': { ...w, at: this.db.now() }, 'game/reveal': reveal, 'game/meeting': null,
+      'game/sab': null, sabHold: null,   // 몸속 비상사태 도중에 끝나도 학생 화면에 경보가 남지 않게
       'game/progress': this.progress(), 'meta/state': 'ended',
     });
   }
 
   // ── 교사 버튼 ──
   forceMeeting() { this.startMeeting('teacher', ''); }
+  // 수업 종이 쳤을 때: 승부 없이 여기서 끝내고 모두에게 정체 공개 (회의 중이어도 됨)
+  stopAndReveal() {
+    if (this.meta?.state !== 'playing' || this.game.winner) return;
+    this.game.meeting = null; this.meta.state = 'ended';   // 서버 응답 전에 회의 진행(tick)이 다시 쓰지 않게
+    this.endGame({ team: 'none', reason: '선생님이 여기서 판을 끝냈어요' });
+  }
 
   // ── 발언 순서 ──
   // 기본: 토론이 시작되면 처음 FIRST_SPEAK_MS 동안 신고한 사람(긴급 회의를 연 사람)이 먼저 말해요.

@@ -61,8 +61,10 @@ body[data-hv="ended"] :is(.hv-lobby, .hv-play, .hv-meet):not(.hv-ended) { displa
 /* 종료 (TV) */
 .end-view { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 26px; overflow: auto; }
 .end-view.crew { background: #16336f; } .end-view.imp { background: #5e0f1c; }
+.end-view.none { background: #1d4a44; }   /* 선생님이 끝내고 정체 공개 (승부 없음) */
 .ev-big { font-family: var(--title); font-size: 110px; color: var(--yellow); -webkit-text-stroke: 12px var(--ink); paint-order: stroke fill; text-shadow: 0 10px 0 var(--ink); }
 .ev-reason { font-size: 30px; font-weight: 900; }
+.ev-imps { font-size: 30px; font-weight: 700; } .ev-imps b { color: #ff8a8a; font-family: var(--title); font-weight: 400; font-size: 42px; }
 .ev-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .ev-grid .end-p { width: 120px; } .ev-grid .end-p span { font-size: 20px; } .ev-grid .end-p small { font-size: 14px; }
 

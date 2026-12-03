@@ -396,7 +396,7 @@ function onGameRest(g, prev) {
   if (g.winner && !prev.winner) {
     app.meeting?.close(); app.meeting = null; closeOverlays();
     const myWin = (g.winner.team === 'imp') === (app.priv?.role === 'imp');
-    sfx(myWin ? 'win' : 'lose');
+    sfx(g.winner.team === 'none' ? 'start' : myWin ? 'win' : 'lose');   // none = 선생님이 끝내고 정체 공개 (승부 없음)
   }
   if (g.winner && g.reveal) showEnd({ winner: g.winner, reveal: g.reveal, players: app.players, myId: uid, myTasks: app.priv?.tasks, done: app.done, free: !!app.meta?.free });
   refreshTasks();

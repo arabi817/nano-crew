@@ -95,13 +95,15 @@ function onBotGame(g) {
   const prevMeet = game.meeting; game = g;
   const m = g.meeting;
   if (!m && prevMeet) placeAll(); // 회의가 끝나면 회의실로
-  if (!m) return;
+  if (!m) { handled = ''; return; }   // 판을 회의 도중에 끝냈어도 새 판 첫 회의에 답하게
   const key = `${m.id}:${m.phase}`; if (key === handled) return; handled = key;
   const alive = bots.filter(b => !g.dead?.[b.id] && g.members?.[b.id]);
   const base = P.meet(code, m.id);
+  const same = () => game.meeting?.startAt === m.startAt;   // 그 회의가 아직 열려 있을 때만 (끝난 판의 늦은 답이 새 판에 섞이지 않게)
   if (m.phase === 'ox') {
     const ans = OX[m.q.i]?.a, wait = Math.max(0, m.startAt - db.now());
     alive.forEach(b => setTimeout(() => {
+      if (!same()) return;
       const a = Math.random() < 0.7 ? ans : (ans === 'O' ? 'X' : 'O');
       db.set(`${base}/ans/${b.id}`, a);
     }, wait + 1000 + Math.random() * 6000));
@@ -110,6 +112,7 @@ function onBotGame(g) {
     db.get(`${base}/right`).then(right => {
       const targets = Object.keys(g.members || {}).filter(id => !g.dead?.[id]);
       alive.filter(b => right?.[b.id]).forEach(b => setTimeout(() => {
+        if (!same()) return;
         const v = Math.random() < 0.4 ? 'skip' : targets[Math.floor(Math.random() * targets.length)];
         db.set(`${base}/vote/${b.id}`, v);
       }, 2000 + Math.random() * 15000));
