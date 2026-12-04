@@ -152,8 +152,9 @@ async function initInbox() {
   const user = f.auth.currentUser; if (!user) return;   // 이 기기에 계정이 없으면 등록된 컴퓨터가 아니에요
   const { D, d } = f;
   try { if (!(await D.get(D.ref(d, `hosts/${user.uid}`))).exists()) return; } catch { return; }
-  $('#inbox-sec').hidden = false;
+  // 받은 문의는 암호로 등록한 컴퓨터(만든 사람)만 읽어요. 초대 링크로 등록한 컴퓨터는 읽기가 거절돼서 칸이 안 보여요
   D.onValue(D.ref(d, 'asks'), s => {
+    $('#inbox-sec').hidden = false;
     const rows = Object.entries(s.val() || {}).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
     $('#inbox-h').textContent = `받은 문의 ${rows.length}건`;
     $('#inbox').innerHTML = rows.length ? rows.map(([id, r]) => `<div class="t-item">

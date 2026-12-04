@@ -22,7 +22,8 @@ async function boot() {
   try { db = await createDB({ role: 'host' }); } catch (e) { $('#start-msg').textContent = '서버 연결 실패: ' + e.message; return; }
   const badge = $('#mode-badge'); badge.hidden = false;
   if (db.mode === 'firebase') { badge.textContent = '온라인 서버 연결됨'; badge.classList.add('online'); }
-  if (await needsOwnServer()) showNeedServer();
+  await acceptInvite();
+  if (await needsOwnServer()) showNeedServer(); else drawInvite();
   const last = localStorage.getItem('nc_host_room');
   if (last) {
     const m = await db.get(P.meta(last));
@@ -34,7 +35,11 @@ async function boot() {
     catch (e) {
       $('#btn-new').disabled = false;
       // 기본 서버는 암호를 아는 컴퓨터만 교사 방을 만들 수 있어요 (규칙: hosts/{uid} = 암호)
-      if (String(e.code || e.message).toLowerCase().includes('permission')) return askHostPassword();
+      if (String(e.code || e.message).toLowerCase().includes('permission')) {
+        // 초대 링크로 들어온 컴퓨터인데 거절되면 = 여진T 선생님이 링크를 바꾸거나 껐어요
+        if (localStorage.getItem('nc_invited')) return alertSheet('초대 링크가 바뀌었거나 꺼졌어요. 여진T 선생님께 새 초대 링크를 받아 이 컴퓨터에서 열어 주세요.');
+        return askHostPassword();
+      }
       $('#start-msg').textContent = e.message;
     }
   };
@@ -51,7 +56,66 @@ function showNeedServer() {
   // '온라인 서버 연결됨' 표시는 숨겨요 (기본 서버에 붙어 있지만 이 선생님은 아직 방을 못 만들어서 헷갈려요)
   document.body.dataset.need = 'server'; $('#need-box').hidden = false; $('#mode-badge').hidden = true;
   $('#btn-connect').onclick = openServerSheet;
-  $('#btn-havepw').onclick = () => askHostPassword(() => { delete document.body.dataset.need; $('#need-box').hidden = true; $('#mode-badge').hidden = false; });
+  $('#btn-havepw').onclick = () => askHostPassword(() => { delete document.body.dataset.need; $('#need-box').hidden = true; $('#mode-badge').hidden = false; drawInvite(); });
+}
+
+// ───── 친한 선생님 초대 링크 ─────
+// 여진T 선생님 컴퓨터(암호로 등록)만 초대 코드(secret/friendPw)를 읽고 바꿀 수 있어요.
+// 링크 host.html#invite=코드 를 연 컴퓨터는 hosts/{uid} = 코드 로 등록돼서 내 서버 없이 여진T 서버로 방을 만들어요.
+// 코드는 주소의 # 뒤에 있어서 서버로 전송되지 않고, 읽자마자 주소창에서 지워요.
+// 받은 문의(asks)는 암호로 등록한 컴퓨터만 읽어요. 코드를 바꾸거나 끄면 예전 코드로 등록한 컴퓨터는 방을 못 만들어요.
+const isOwner = async () => { try { await db.get('secret/friendPw'); return true; } catch { return false; } };
+async function acceptInvite() {
+  const m = location.hash.match(/invite=([a-z0-9]+)/i); if (!m) return;
+  history.replaceState(null, '', location.pathname + location.search);   // 주소창, 방문 기록에 코드가 남지 않게
+  if (db.mode !== 'firebase' || db.server?.custom) return;                // 내 서버를 쓰는 컴퓨터는 초대가 필요 없어요
+  if (await isOwner()) { $('#start-msg').textContent = '이 컴퓨터는 여진T 선생님 컴퓨터예요. 초대 링크는 초대할 선생님 컴퓨터에서 열어요.'; return; }
+  try {
+    await db.set(`hosts/${db.uid}`, m[1]); localStorage.setItem('nc_invited', '1');
+    $('#start-msg').textContent = '초대 링크로 등록했어요. 다음부터 이 컴퓨터에서 바로 방을 만들 수 있어요.';
+  } catch { $('#start-msg').textContent = '초대 링크가 바뀌었거나 꺼졌어요. 여진T 선생님께 새 초대 링크를 받아 주세요.'; }
+}
+async function drawInvite() {
+  if (db.mode !== 'firebase' || db.server?.custom || $('#srv-box [data-inv]') || !(await isOwner())) return;
+  const b = document.createElement('button');
+  b.className = 'btn btn-gray press srv-btn'; b.dataset.inv = '1'; b.textContent = '친한 선생님 초대 링크'; b.onclick = openInviteSheet;
+  $('#srv-box .srv-note').after(b);
+}
+function inviteURL(c) { const u = new URL('host.html', location.href); u.search = ''; u.hash = 'invite=' + c; return u.toString(); }
+function newInviteCode() {
+  const a = 'abcdefghjkmnpqrstuvwxyz23456789', r = crypto.getRandomValues(new Uint8Array(14));
+  return [...r].map(x => a[x % a.length]).join('');
+}
+async function openInviteSheet() {
+  let cur = null;
+  try { cur = await db.get('secret/friendPw'); } catch { return alertSheet('초대 링크를 불러오지 못했어요. 잠시 뒤에 다시 눌러 주세요.'); }
+  openSheet({
+    title: '친한 선생님 초대',
+    html: `<p class="sheet-p">이 링크를 받은 선생님은 서버를 만들지 않고 여진T 서버로 바로 방을 만들 수 있어요. 받은 문의는 선생님 컴퓨터에서만 보여요.</p>
+      ${cur ? `<input class="srv-pw inv-url" readonly value="${esc(inviteURL(cur))}" aria-label="초대 링크">` : ''}
+      <p class="sheet-p srv-msg" aria-live="polite"></p>
+      <div class="inv-btns">${cur
+        ? `<button class="btn btn-yellow press" data-i="copy">링크 복사</button><button class="btn btn-gray press" data-i="new">새 링크로 바꾸기</button>`
+        : `<button class="btn btn-yellow press" data-i="new">초대 링크 만들기</button>`}</div>
+      ${cur ? '<button class="srv-link press inv-off" data-i="off">초대 끄기</button>' : ''}
+      <p class="sheet-p inv-note">새 링크로 바꾸거나 끄면 예전 링크로 들어온 선생님은 방을 만들 수 없어요. 무료 서버라 여러 반이 동시에 하면 모두 합쳐 100명까지 들어올 수 있어요.</p>`,
+    onMount: (ov, close) => {
+      const msg = ov.querySelector('.srv-msg');
+      ov.querySelector('.sheet-body').onclick = async e => {
+        const a = e.target.closest('[data-i]')?.dataset.i; if (!a) return;
+        if (a === 'copy') {
+          const url = ov.querySelector('.inv-url').value;
+          try { await navigator.clipboard.writeText(url); msg.textContent = '복사했어요. 메신저로 보내 주세요.'; }
+          catch { ov.querySelector('.inv-url').select(); msg.textContent = '링크를 길게 눌러 복사해 주세요.'; }
+          return;
+        }
+        if (a === 'new' && cur && !confirm('새 링크로 바꿀까요? 예전 링크로 들어온 선생님은 새 링크를 다시 받아야 해요.')) return;
+        if (a === 'off' && !confirm('초대를 끌까요? 초대 링크로 들어온 선생님은 방을 만들 수 없어요.')) return;
+        try { await db.set('secret/friendPw', a === 'off' ? null : newInviteCode()); close(); openInviteSheet(); }
+        catch { msg.textContent = '바꾸지 못했어요. 잠시 뒤에 다시 눌러 주세요.'; }
+      };
+    },
+  });
 }
 
 function studentURL() {

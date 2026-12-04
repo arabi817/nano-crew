@@ -1,11 +1,18 @@
 {
   "rules": {
-    "secret": { ".read": false, ".write": false },
+    "secret": {
+      ".read": false, ".write": false,
+      "friendPw": {
+        ".read": "auth != null && root.child('secret/hostPw').exists() && root.child('hosts/' + auth.uid).val() === root.child('secret/hostPw').val()",
+        ".write": "auth != null && root.child('secret/hostPw').exists() && root.child('hosts/' + auth.uid).val() === root.child('secret/hostPw').val()",
+        ".validate": "newData.isString() && newData.val().length >= 10 && newData.val().length <= 40"
+      }
+    },
     "hosts": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
         ".write": "auth != null && auth.uid === $uid",
-        ".validate": "root.child('secret/hostPw').exists() && newData.val() === root.child('secret/hostPw').val()"
+        ".validate": "root.child('secret/hostPw').exists() && (newData.val() === root.child('secret/hostPw').val() || (root.child('secret/friendPw').exists() && newData.val() === root.child('secret/friendPw').val() && data.val() !== root.child('secret/hostPw').val()))"
       }
     },
     "askAt": {
@@ -15,9 +22,9 @@
       }
     },
     "asks": {
-      ".read": "auth != null && root.child('hosts/' + auth.uid).exists()",
+      ".read": "auth != null && root.child('secret/hostPw').exists() && root.child('hosts/' + auth.uid).val() === root.child('secret/hostPw').val()",
       "$id": {
-        ".write": "auth != null && ((!data.exists() && newData.child('u').val() === auth.uid && newData.parent().parent().child('askAt/' + auth.uid).val() === now) || (!newData.exists() && root.child('hosts/' + auth.uid).exists()))",
+        ".write": "auth != null && ((!data.exists() && newData.child('u').val() === auth.uid && newData.parent().parent().child('askAt/' + auth.uid).val() === now) || (!newData.exists() && root.child('secret/hostPw').exists() && root.child('hosts/' + auth.uid).val() === root.child('secret/hostPw').val()))",
         ".validate": "newData.hasChildren(['u', 'kind', 'text', 'at'])",
         "u": { ".validate": "newData.val() === auth.uid" },
         "kind": { ".validate": "newData.val() === 'wrong' || newData.val() === 'fix' || newData.val() === 'wish' || newData.val() === 'etc'" },
@@ -33,7 +40,7 @@
 
         "meta": {
           ".read": "auth != null",
-          ".write": "auth != null && (data.exists() ? data.child('hostUid').val() === auth.uid : (newData.child('hostUid').val() === auth.uid && (!root.child('secret/hostPw').exists() || root.child('hosts/' + auth.uid).exists() || newData.child('free').val() === true)))"
+          ".write": "auth != null && (data.exists() ? data.child('hostUid').val() === auth.uid : (newData.child('hostUid').val() === auth.uid && (!root.child('secret/hostPw').exists() || (root.child('hosts/' + auth.uid).exists() && (root.child('hosts/' + auth.uid).val() === root.child('secret/hostPw').val() || root.child('hosts/' + auth.uid).val() === root.child('secret/friendPw').val())) || newData.child('free').val() === true)))"
         },
 
         "players": {

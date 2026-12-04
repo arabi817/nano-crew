@@ -141,7 +141,13 @@ body[data-need="server"] .start-btns, body[data-need="server"] #srv-box { displa
 .srv-now small, .srv-note { font-size: 13px; opacity: .8; }
 .srv-note a, .sheet-p a { color: #9fdcf5; }
 .srv-btn { font-size: 18px; padding: 8px 16px; }
-.srv-link { background: none; border: 0; color: #cfd6da; text-decoration: underline; font-size: 14px; cursor: pointer; }
+.srv-link { background: none; border: 0; color: #cfd6da; text-decoration: underline; font-size: 14px; cursor: pointer; min-height: 44px; padding: 0 10px; }
+/* 친한 선생님 초대 링크 창 */
+.inv-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 12px; margin-top: 4px; }
+.inv-btns .btn { font-size: 20px; }
+.inv-url { font-size: 15px; color: var(--ink); background: #f4f1e8; }
+.inv-note { font-size: 13px; opacity: .85; }
+.inv-off { display: block; margin: 0 auto; }
 .srv-paste, .srv-pw { width: 100%; box-sizing: border-box; font: 14px/1.4 ui-monospace, monospace; padding: 10px; border: 3px solid var(--ink); border-radius: 10px; }
 /* 회의 중: TV 화면 높이를 고정하고 채팅·투표 칸 안에서만 스크롤 (채팅이 늘어도 화면이 아래로 길어지지 않게) */
 body.host[data-hv="meet"] { overflow: hidden; }
