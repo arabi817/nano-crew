@@ -21,7 +21,8 @@ boot();
 async function boot() {
   drawServerBox();
   $('#btn-myox').onclick = openMyOXSheet; drawMyOXBtn();
-  try { db = await createDB({ role: 'host' }); } catch (e) { $('#start-msg').textContent = '서버 연결 실패: ' + e.message; return; }
+  try { db = await createDB({ role: 'host' }); } catch (e) { drawServerBox(true); $('#start-msg').textContent = '서버 연결 실패: ' + e.message; return; }
+  drawServerBox();
   const badge = $('#mode-badge'); badge.hidden = false;
   if (db.mode === 'firebase') { badge.textContent = '온라인 서버 연결됨'; badge.classList.add('online'); }
   await acceptInvite();
@@ -78,10 +79,8 @@ async function acceptInvite() {
   } catch { $('#start-msg').textContent = '초대 링크가 바뀌었거나 꺼졌어요. 여진T 선생님께 새 초대 링크를 받아 주세요.'; }
 }
 async function drawInvite() {
-  if (db.mode !== 'firebase' || db.server?.custom || $('#srv-box [data-inv]') || !(await isOwner())) return;
-  const b = document.createElement('button');
-  b.className = 'btn btn-gray press srv-btn'; b.dataset.inv = '1'; b.textContent = '친한 선생님 초대 링크'; b.onclick = openInviteSheet;
-  $('#srv-box .srv-note').after(b);
+  if (db.mode !== 'firebase' || db.server?.custom || !(await isOwner())) return;
+  const b = $('#btn-invite'); b.hidden = false; b.onclick = openInviteSheet;
 }
 function inviteURL(c) { const u = new URL('host.html', location.href); u.search = ''; u.hash = 'invite=' + c; return u.toString(); }
 function newInviteCode() {
@@ -382,16 +381,18 @@ function leave(msg) {
   $('#start-msg').textContent = msg;
 }
 
-// ───── 서버: 기본 서버 / 내 서버 ─────
-function drawServerBox() {
+// ───── 서버: 기본 서버 / 내 서버 (첫 화면 맨 아래 한 줄: 연결 상태와 서버 바꾸기) ─────
+function drawServerBox(fail) {
   const m = myServer(), box = $('#srv-box');
-  box.innerHTML = m
-    ? `<div class="srv-now">지금 서버: <b>내 서버 (${esc(m.projectId)})</b></div>
-       <button class="btn btn-gray press srv-btn" data-a="change">다른 서버로 바꾸기</button>
-       <button class="srv-link press" data-a="default">여진T 서버로 돌아가기</button>`
-    : `<div class="srv-now">지금 서버: <b>여진T 서버</b></div>
-       <div class="srv-note"><a href="teacher.html#ask" target="_blank" rel="noopener">문의와 미션 미리 보기</a> (선생님 안내 페이지)</div>
-       <button class="btn btn-gray press srv-btn" data-a="change">내 서버 연결하기</button>`;
+  const st = fail ? 'fail' : !db ? 'wait' : db.mode === 'local' ? 'local' : 'ok';
+  const name = m ? `내 서버 (${esc(m.projectId)})` : '여진T 서버';
+  const text = {
+    wait: `${name}에 연결하는 중이에요`, ok: `<b>${name}</b>에 연결됨`,
+    local: '<b>혼자 시험 모드</b>: 이 컴퓨터 안에서만 돌아가요', fail: `${name}에 연결하지 못했어요`,
+  }[st];
+  box.innerHTML = `<span class="srv-now"><i class="srv-dot ${st}"></i><span>${text}</span></span>` + (st === 'local' ? '' : m
+    ? `<button class="srv-link press" data-a="change">다른 서버로 바꾸기</button><button class="srv-link press" data-a="default">여진T 서버로 돌아가기</button>`
+    : `<button class="srv-link press" data-a="change">내 서버 연결하기</button>`);
   box.onclick = e => {
     const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
     if (a === 'default') { saveMyServer(null); location.reload(); }
@@ -441,7 +442,7 @@ function askHostPassword(after) {
 // 고치는 창은 첫 화면에서만 열어요. 대기실(TV)에는 정답이 보이지 않게 개수만 알려요.
 function drawMyOXBtn() {
   const d = loadMyOX(), n = d.list.length, note = $('#myox-note');
-  $('#btn-myox').textContent = n ? `내 OX 문제 고치기 (${n}개)` : '내 OX 문제 만들기';
+  $('#myox-count').textContent = n ? `${n}개, 눌러서 고치기` : '만들어 보기';
   note.hidden = !n;
   note.textContent = n ? `내 OX 문제 ${n}개를 ${d.only ? '돌아가며 내요' : '먼저 내요'}. 고치기는 방을 만들기 전 첫 화면에서 해요.` : '';
 }

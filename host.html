@@ -22,8 +22,15 @@
     <button id="btn-new" class="btn btn-yellow press big">새 방 만들기</button>
     <button id="btn-resume" class="btn btn-gray press big" hidden></button>
   </div>
-  <!-- 내 OX 문제는 방을 만들기 전에만 고쳐요 (대기실은 TV에 떠서 학생들이 정답을 보게 돼요) -->
-  <button id="btn-myox" class="btn btn-gray press start-ox">내 OX 문제 만들기</button>
+  <!-- 수업 준비 도구: 같은 크기 칸. 내 OX 문제는 방을 만들기 전에만 고쳐요 (대기실은 TV에 떠서 학생들이 정답을 보게 돼요) -->
+  <nav class="start-tools" aria-label="수업 준비">
+    <button id="btn-myox" class="tool press" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="12" r="4.5"/><path d="M14.5 7.5l7 9M21.5 7.5l-7 9"/></svg>
+      <b>내 OX 문제</b><small id="myox-count">만들어 보기</small></button>
+    <a class="tool press" href="teacher.html" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg>
+      <b>안내와 문의</b><small>미션 미리 해 보기</small></a>
+  </nav>
   <!-- 처음 온 선생님(내 서버도 없고, 기본 서버 암호로 등록한 컴퓨터도 아니면): 내 서버부터 연결 -->
   <div class="need-box metal" id="need-box" hidden>
     <h2 class="need-h">먼저 선생님 서버를 연결해요</h2>
@@ -38,8 +45,11 @@
     <button id="btn-havepw" class="need-pw press" type="button">여진T 서버 암호가 있어요</button>
   </div>
   <p id="start-msg" class="msg"></p>
-  <!-- 서버: 기본 서버(제작자) / 내 서버(다른 학교 선생님) -->
+  <!-- 서버: 기본 서버(제작자) / 내 서버(다른 학교 선생님). 화면 맨 아래 한 줄 -->
   <div class="srv-box" id="srv-box"></div>
+  <!-- 친한 선생님 초대: 여진T 선생님 컴퓨터에만 보여서 오른쪽 아래에 작게 -->
+  <button id="btn-invite" class="inv-corner press" type="button" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2.5 20.5c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5M19 8v6M16 11h6"/></svg>친한 선생님 초대</button>
   <details class="credit"><summary>정보</summary><p>원작 · Among Us<br>제작 · 여진T와 AI 친구들</p></details>
 </section>
 

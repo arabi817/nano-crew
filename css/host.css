@@ -1,8 +1,10 @@
 /* 교사 TV 화면: 멀리서도 보이게 크게 */
 body.host { overflow: auto; touch-action: auto; }
 .view { display: none; min-height: 100vh; }
-/* 아래 여백: 화면 아래 가운데 '온라인 서버 연결됨' 표시가 노트북 화면에서 '내 서버 연결하기' 버튼을 가리지 않게 */
-body[data-view="start"] .view-start { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px; box-sizing: border-box; padding: 16px 0 52px; }
+/* 아래 여백: 화면 맨 아래 서버 한 줄(#srv-box)이 단추를 가리지 않게 */
+body[data-view="start"] .view-start { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px; box-sizing: border-box; padding: 16px 16px 84px; }
+body[data-view="start"] .mode-badge { display: none; }   /* 첫 화면은 맨 아래 서버 한 줄이 연결 상태를 알려 줘요 */
+.view-start .credit { z-index: 6; }
 @media (max-height: 720px) { body[data-view="start"] .view-start { gap: 22px; } }
 body[data-view="room"] .view-room { display: flex; flex-direction: column; }
 /* 화면 전환: body[data-hv]에 맞는 칸만 보여요 */
@@ -78,6 +80,19 @@ body[data-hv="ended"] :is(.hv-lobby, .hv-play, .hv-meet):not(.hv-ended) { displa
 .r-kick-b { margin-left: auto; font-family: var(--title); font-size: 14px; background: var(--red); color: #fff; border: 3px solid var(--ink); border-radius: 8px; padding: 3px 8px; cursor: pointer; }
 .start-btns { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
 .btn.big { font-size: 34px; padding: 18px 40px; }
+/* 수업 준비 도구: 같은 크기 칸 (선 아이콘 + 이름 + 짧은 설명) */
+.start-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: -6px; }
+.tool {
+  width: 176px; min-height: 112px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  padding: 12px 10px; background: var(--metal); color: #fff; border: 4px solid var(--ink); border-radius: 14px; text-decoration: none; cursor: pointer; font: inherit;
+  box-shadow: inset 0 0 0 3px var(--metal-hi), 0 6px 0 var(--ink);
+}
+.tool[hidden] { display: none; }
+.tool svg { width: 34px; height: 34px; fill: none; stroke: var(--yellow); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 2px; }
+.tool b { font-family: var(--title); font-weight: 400; font-size: 20px; line-height: 1.2; }
+.tool small { font-size: 13px; font-weight: 500; color: #cfd7dc; }
+.tool:hover { background: var(--metal-hi); }
+.tool:focus-visible { outline: 4px solid var(--yellow); outline-offset: 3px; }
 
 .h-bar { display: flex; align-items: center; gap: 24px; padding: 14px 28px; background: rgba(20, 14, 20, .88); border-bottom: 5px solid var(--ink); }
 .h-title { font-family: var(--title); font-size: 34px; color: var(--yellow); -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; }
@@ -125,7 +140,7 @@ body[data-hv="ended"] :is(.hv-lobby, .hv-play, .hv-meet):not(.hv-ended) { displa
 .h-foot #btn-end { margin-left: auto; }
 .h-foot .btn { font-size: 24px; }
 /* 처음 온 선생님: 내 서버부터 연결 (새 방 만들기·서버 칸은 숨김) */
-body[data-need="server"] .start-btns, body[data-need="server"] #srv-box { display: none; }
+body[data-need="server"] :is(.start-btns, .start-tools, #srv-box, .inv-corner) { display: none; }
 .need-box { word-break: keep-all; width: min(620px, 92vw); display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; padding: 26px 24px; }
 .need-h { margin: 0; font-family: var(--title); font-weight: 400; font-size: 32px; color: var(--yellow); -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; }
 .need-p { margin: 0; font-size: 17px; line-height: 1.6; font-weight: 700; }
@@ -135,12 +150,19 @@ body[data-need="server"] .start-btns, body[data-need="server"] #srv-box { displa
 .need-links a { color: #9fdcf5; padding: 6px 4px; }
 .need-pw { background: none; border: 0; color: #cfd6da; text-decoration: underline; font-size: 14px; cursor: pointer; padding: 10px; min-height: 44px; }
 .qr-note { font-size: 15px; font-weight: 700; color: #ffe08a; line-height: 1.4; }
-/* 서버 칸 (첫 화면) */
-.srv-box { margin-top: 22px; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 16px; text-align: center; }
+/* 서버 한 줄 (첫 화면 맨 아래): 연결 상태 + 서버 바꾸기 */
+.srv-box { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 6px; min-height: 52px; box-sizing: border-box; padding: 4px 64px 6px; font-size: 15px; font-weight: 700; color: #e9e0e6; text-align: center; background: rgba(20, 10, 16, .55); }
+.srv-now { display: inline-flex; align-items: center; gap: 8px; margin-right: 18px; }
 .srv-now b { color: var(--yellow); }
-.srv-now small, .srv-note { font-size: 13px; opacity: .8; }
-.srv-note a, .sheet-p a { color: #9fdcf5; }
-.srv-btn { font-size: 18px; padding: 8px 16px; }
+.srv-dot { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--ink); background: #9aa7ad; flex: none; }
+.srv-dot.ok { background: var(--green); } .srv-dot.local { background: #ff9f1a; } .srv-dot.fail { background: var(--red); }
+.sheet-p a { color: #9fdcf5; }
+/* 친한 선생님 초대 (여진T 컴퓨터만): 맨 아래 줄 오른쪽에 작게, '정보' 왼쪽 */
+.inv-corner { position: fixed; right: 50px; bottom: 4px; z-index: 6; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; background: none; border: 0; color: #cfd6da; font: 700 14px var(--body); cursor: pointer; }
+.inv-corner[hidden] { display: none; }
+.inv-corner svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.inv-corner:hover { color: #fff; text-decoration: underline; }
+.inv-corner:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; border-radius: 6px; }
 .srv-link { background: none; border: 0; color: #cfd6da; text-decoration: underline; font-size: 14px; cursor: pointer; min-height: 44px; padding: 0 10px; }
 /* 친한 선생님 초대 링크 창 */
 .inv-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 12px; margin-top: 4px; }
@@ -150,8 +172,6 @@ body[data-need="server"] .start-btns, body[data-need="server"] #srv-box { displa
 .inv-off { display: block; margin: 0 auto; }
 .srv-paste, .srv-pw { width: 100%; box-sizing: border-box; font: 14px/1.4 ui-monospace, monospace; padding: 10px; border: 3px solid var(--ink); border-radius: 10px; }
 /* 내 OX 문제 창 */
-.start-ox { margin-top: -6px; font-size: 22px; padding: 10px 22px; }
-body[data-need="server"] .start-ox { display: none; }
 .myox-note { margin-top: 12px; font-size: 14px; color: #ffe08a; opacity: 1; }
 .mox-warn { background: #fff3c4; color: var(--ink); border: 3px solid var(--ink); border-left-width: 10px; border-radius: 10px; padding: 10px 14px; font-size: 15px; font-weight: 700; line-height: 1.45; word-break: keep-all; }
 .mox-warn b { display: block; font-family: var(--title); font-weight: 400; font-size: 21px; color: #b3261e; margin-bottom: 2px; }
