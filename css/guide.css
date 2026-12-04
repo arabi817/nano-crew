@@ -39,15 +39,26 @@
 .gs-points li.dot > span:first-child { background: none; }
 .gs-points li.dot > span:first-child::before { content: ''; width: .55em; height: .55em; border-radius: 50%; background: var(--gs-yellow); }
 .gs-points b { color: var(--gs-yellow); }
+.gs-points li.good > span:first-child::before { background: #7fe0a6; }
+.gs-points li.bad > span:first-child::before { background: #ff8a96; }
+/* 한 항목 = 핵심어(크고 노랗게) 한 줄 + 짧은 구절 한 줄 (+ 작은 덧붙임). 핵심어 줄 가운데를 번호 동그라미 가운데에 맞춰요 */
+.gs-lines { display: grid; gap: .1em; min-width: 0; padding-top: .2em; }
+.gs-k { font-family: Jua, sans-serif; font-weight: 400; color: var(--gs-yellow); font-size: 1.22em; line-height: 1.2; letter-spacing: -.01em; }
+.gs-k.good { color: #7fe0a6; }
+.gs-k.bad { color: #ff8a96; }
+.gs-t { font-weight: 600; font-size: .94em; line-height: 1.35; color: var(--gs-text); }
+.gs-t, .gs-s { text-wrap: balance; }
+.gs-s { font-weight: 500; font-size: .8em; line-height: 1.35; color: var(--gs-text-2); }
 
 .gs-duo { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
 .gs-card { display: grid; gap: 8px; align-content: start; min-width: 0; }
-.gs-cap { color: var(--gs-text); font-weight: 700; font-size: 1rem; line-height: 1.45; }
+.gs-cap { margin: 0; color: var(--gs-text); font-weight: 700; font-size: 1rem; line-height: 1.45; display: grid; gap: .15em; }
+.gs-cap .gs-s { font-size: .88em; }
 .gs-cap b { display: block; font-family: Jua, sans-serif; font-weight: 400; font-size: 1.25rem; color: var(--gs-yellow); }
 .gs-cap b.red { color: #ff7d8a; }
 .gs-cap b.blue { color: #8fc8ff; }
 .gs-grid { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.gs-note { margin: 14px 0 0; color: var(--gs-text); font-weight: 700; font-size: .9375rem; line-height: 1.5; text-align: center;
+.gs-note { margin: 14px 0 0; color: var(--gs-text); font-weight: 700; font-size: .9375rem; line-height: 1.5; text-align: center; text-wrap: balance;
   background: rgba(0, 0, 0, .28); border-radius: 12px; padding: 8px 12px; }
 .gs-note b { color: var(--gs-yellow); }
 .gs-logo { display: block; width: min(320px, 80%); margin: 0 0 6px; }
@@ -73,18 +84,19 @@
   .gs-head { display: grid; justify-items: start; }
   .gs-title { font-size: 4.1cqw; margin: 0 0 1.4cqw; -webkit-text-stroke: .7cqw var(--gs-ink); }
   .gs-body { min-height: 0; gap: 3cqw; }
-  .gs-body.split { grid-template-columns: 60fr 40fr; align-items: center; }
-  .gs-body.split.wide { grid-template-columns: 62fr 38fr; }
+  .gs-body.split { grid-template-columns: 55fr 45fr; align-items: center; }
+  .gs-body.split.wide { grid-template-columns: 57fr 43fr; }
   .gs-body.split.narrow { grid-template-columns: 34fr 66fr; }
   .gs-shot { border-width: .45cqw; border-radius: 1.2cqw; box-shadow: 0 .7cqw 0 rgba(0, 0, 0, .4); }
   .gs-mark { font-size: 1.7cqw; border-width: .3cqw; box-shadow: 0 0 0 .5cqw rgba(255, 204, 51, .35); }
   .gs-chip { font-size: 1.7cqw; left: .9cqw; top: .9cqw; border-width: .3cqw; border-radius: .9cqw; padding: .1cqw 1cqw; }
-  .gs-points { gap: 1.5cqw; }
-  .gs-points li { font-size: 2.2cqw; gap: 1.2cqw; line-height: 1.4; }
+  .gs-points { gap: 1.9cqw; }
+  .gs-points:has(> li:nth-child(4)) { gap: 1.2cqw; }
+  .gs-points li { font-size: 2.45cqw; gap: 1.2cqw; line-height: 1.4; }
   .gs-duo { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3cqw; align-items: start; }
   .gs-card { gap: 1.1cqw; }
-  .gs-duo .gs-shot { width: 88%; }
-  .gs-cap { font-size: 2cqw; }
+  .gs-duo .gs-shot { width: 80%; }
+  .gs-cap { font-size: 2.2cqw; }
   .gs-cap b { font-size: 2.8cqw; }
   .gs-grid { gap: 1.4cqw; }
   .gs-note { margin: 1.6cqw 0 0; font-size: 1.9cqw; border-radius: 1.2cqw; padding: .8cqw 1.6cqw; }
