@@ -1,5 +1,6 @@
 // 학생 패드 화면의 흐름: 방 코드 → 닉네임(색+번호) → 대기실 → 게임
 import { createDB } from './net/db.js';
+import { lastServer, forgetLastServer } from './net/server.js';
 import { P, spawnOrder, createRoom } from './net/room.js';
 import { decodePos, findPos } from './net/posSync.js';
 import { COLORS, NAME_MAX, nickOf, nickKey, checkName } from './common/colors.js';
@@ -43,8 +44,13 @@ async function boot() {
   document.addEventListener('pointerdown', unlockAudio, { once: true });
   document.addEventListener('contextmenu', e => e.preventDefault());
   document.addEventListener('dblclick', e => e.preventDefault());
-  try { app.db = await createDB(); }
-  catch (e) { notice('연결 실패', '서버에 연결하지 못했어요. 선생님께 알려 주세요.\n' + e.message, '다시 시도'); return; }
+  try { app.db = await createDB({ remember: true }); }
+  catch (e) {
+    // 기억해 둔 선생님 서버가 없어졌으면(프로젝트 삭제 등) 잊고 기본 서버로 다시 열어요
+    // (한 페이지에서 Firebase 앱을 두 번 열 수 없어서 새로 고쳐요. 기억을 지웠으니 되풀이되지 않아요)
+    if (lastServer() && !new URLSearchParams(location.search).has('srv')) { forgetLastServer(); location.reload(); return; }
+    notice('연결 실패', '서버에 연결하지 못했어요. 선생님께 알려 주세요.\n' + e.message, '다시 시도'); return;
+  }
   app.uid = app.db.uid;
   $('#mode-badge').hidden = app.db.mode !== 'local';
   const q = new URLSearchParams(location.search);
@@ -88,7 +94,11 @@ async function tryCode(code) {
   say('#code-msg', '확인하는 중...');
   let meta;
   try { meta = await app.db.get(P.meta(code)); } catch (e) { return say('#code-msg', '연결이 불안정해요. 다시 눌러 주세요'); }
-  if (!meta) return say('#code-msg', '그런 방이 없어요. 코드를 다시 확인해 주세요');
+  if (!meta) {
+    // 기억해 둔 다른 학교 서버에 없는 방이면: 기억을 지우고 기본 서버에서 다시 찾아요
+    if (app.db.server?.remembered) { forgetLastServer(); location.href = location.pathname + '?room=' + code; return; }
+    return say('#code-msg', '그런 방이 없어요. 코드를 확인하거나 선생님 화면의 QR로 들어와요');
+  }
   app.code = code;
   const me = await app.db.get(P.player(code, app.uid));
   if (me) { app.myPlayer = me; return enterGame(true); }

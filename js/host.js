@@ -22,6 +22,7 @@ async function boot() {
   try { db = await createDB({ role: 'host' }); } catch (e) { $('#start-msg').textContent = '서버 연결 실패: ' + e.message; return; }
   const badge = $('#mode-badge'); badge.hidden = false;
   if (db.mode === 'firebase') { badge.textContent = '온라인 서버 연결됨'; badge.classList.add('online'); }
+  if (await needsOwnServer()) showNeedServer();
   const last = localStorage.getItem('nc_host_room');
   if (last) {
     const m = await db.get(P.meta(last));
@@ -40,6 +41,19 @@ async function boot() {
   document.addEventListener('pointerdown', () => sfx('none'), { once: true });
 }
 
+// 기본 서버(제작자 서버)는 암호로 등록한 컴퓨터만 교사 방을 만들 수 있어요.
+// 내 서버도 없고 등록한 컴퓨터도 아니면(= 처음 온 다른 학교 선생님) 새 방 만들기 대신 '내 서버 연결하기'부터 보여 줘요.
+async function needsOwnServer() {
+  if (db.mode !== 'firebase' || db.server?.custom) return false;
+  try { return !(await db.get(`hosts/${db.uid}`)); } catch { return true; }
+}
+function showNeedServer() {
+  // '온라인 서버 연결됨' 표시는 숨겨요 (기본 서버에 붙어 있지만 이 선생님은 아직 방을 못 만들어서 헷갈려요)
+  document.body.dataset.need = 'server'; $('#need-box').hidden = false; $('#mode-badge').hidden = true;
+  $('#btn-connect').onclick = openServerSheet;
+  $('#btn-havepw').onclick = () => askHostPassword(() => { delete document.body.dataset.need; $('#need-box').hidden = true; $('#mode-badge').hidden = false; });
+}
+
 function studentURL() {
   const u = new URL('index.html', location.href);
   u.search = ''; u.searchParams.set('room', code);
@@ -54,6 +68,7 @@ function openRoom(c) {
   $('#h-code').textContent = c; $('#qr-code').textContent = c;
   const url = studentURL();
   $('#qr-url').textContent = url;
+  $('#qr-note').hidden = !(db.mode === 'firebase' && db.server?.custom);
   if (db.mode === 'local') { $('#qr').hidden = true; $('#qr-local').hidden = false; } else drawQR(url);
   $('#btn-open-student').onclick = () => window.open(url, '_blank', 'noopener');
   $('#btn-bots').onclick = () => {
@@ -306,9 +321,9 @@ function drawServerBox() {
   box.innerHTML = m
     ? `<div class="srv-now">지금 서버: <b>내 서버 (${esc(m.projectId)})</b></div>
        <button class="btn btn-gray press srv-btn" data-a="change">다른 서버로 바꾸기</button>
-       <button class="srv-link press" data-a="default">기본 서버로 돌아가기</button>`
-    : `<div class="srv-now">지금 서버: <b>기본 서버</b> <small>(유락여중 김여진 선생님 서버)</small></div>
-       <div class="srv-note">다른 학교 선생님은 <a href="setup.html" target="_blank" rel="noopener">무료 내 서버 만들기 안내</a>를 따라 연결해 주세요.</div>
+       <button class="srv-link press" data-a="default">여진T 서버로 돌아가기</button>`
+    : `<div class="srv-now">지금 서버: <b>여진T 서버</b></div>
+       <div class="srv-note"><a href="teacher.html#ask" target="_blank" rel="noopener">문의와 미션 미리 보기</a> (선생님 안내 페이지)</div>
        <button class="btn btn-gray press srv-btn" data-a="change">내 서버 연결하기</button>`;
   box.onclick = e => {
     const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
@@ -338,17 +353,17 @@ function openServerSheet() {
   });
 }
 // 기본 서버 암호: 맞으면 이 컴퓨터의 익명 계정을 교사로 등록해요 (암호 자체는 학생·다른 사람이 읽을 수 없어요)
-function askHostPassword() {
+function askHostPassword(after) {
   openSheet({
     title: '교사 암호',
-    html: `<p class="sheet-p">기본 서버는 암호를 아는 선생님만 방을 만들 수 있어요. 다른 학교 선생님은 <a href="setup.html" target="_blank" rel="noopener">내 서버</a>를 연결해 주세요.</p>
+    html: `<p class="sheet-p">여진T 서버는 암호를 아는 선생님만 방을 만들 수 있어요. 다른 학교 선생님은 <a href="setup.html" target="_blank" rel="noopener">내 서버</a>를 연결해 주세요.</p>
       <input class="srv-pw" type="password" autocomplete="off" placeholder="암호">
       <p class="sheet-p srv-msg"></p><button class="btn btn-yellow press srv-go">확인</button>`,
     onMount: (ov, close) => {
       const msg = ov.querySelector('.srv-msg');
       ov.querySelector('.srv-go').onclick = async () => {
         const pw = ov.querySelector('.srv-pw').value.trim(); if (!pw) return;
-        try { await db.set(`hosts/${db.uid}`, pw); close(); $('#btn-new').click(); }
+        try { await db.set(`hosts/${db.uid}`, pw); close(); after ? after() : $('#btn-new').click(); }
         catch { msg.textContent = '암호가 맞지 않아요.'; }
       };
     },

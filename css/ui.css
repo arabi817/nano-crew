@@ -570,15 +570,22 @@ body.sab-big #phaser::after { content: ''; position: absolute; inset: 0; pointer
 .ga-slot .sg-item { font-size: 15px; padding: 2px 6px; }
 .ga-tray { display: flex; flex-wrap: wrap; gap: 8px; }
 /* 레버 (큰창자) */
-.lv { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 40px; }
-.lv-tank { position: relative; width: 200px; height: 260px; border: 5px solid var(--ink); border-radius: 18px; background: #d9b48a; overflow: hidden; }
-.lv-water { position: absolute; left: 0; right: 0; bottom: 0; height: 60%; background: #6fb7e0; transition: height .1s; }
-.lv-waste { position: absolute; left: 30%; width: 40%; top: 20%; height: 30%; background: #7a5030; border-radius: 40%; border: 4px solid var(--ink); }
-.lv-tag { position: absolute; left: 8px; font-family: var(--title); font-size: 16px; color: #fff; -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; }
-.lv-tag.a { top: 8px; } .lv-tag.b { bottom: 8px; }
-.lv-rail { position: relative; width: 40px; height: 280px; background: #2b3439; border: 5px solid var(--ink); border-radius: 20px; }
-.lv-handle { position: absolute; left: -36px; width: 104px; height: 60px; top: 0; background: var(--red); color: #fff; border: 5px solid var(--ink); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-family: var(--title); font-size: 18px; touch-action: none; cursor: grab; box-shadow: 0 5px 0 var(--ink); }
-.lv-msg { position: absolute; bottom: 10px; font-weight: 900; }
+/* 큰창자 비우기: 왼쪽 그림(큰창자 + 모세혈관), 오른쪽 레버. 그림은 창 크기에 맞춰 줄어요 */
+.cl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 22px; padding: 8px 16px; }
+.cl-svg { flex: 0 1 auto; min-width: 0; width: 100%; height: 100%; max-width: 820px; }
+.cl-t { font-family: var(--title); fill: #fff; stroke: var(--ink); stroke-width: 6px; paint-order: stroke fill; stroke-linejoin: round; }
+.cl-drop { fill: url(#cl-drop-g); stroke: var(--ink); stroke-width: 3; }
+.cl-lever { flex: none; width: 108px; height: 100%; max-height: 330px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.cl-rail { position: relative; flex: 1; min-height: 110px; width: 40px; background: #2b3439; border: 5px solid var(--ink); border-radius: 20px; }
+.cl-arrow { position: absolute; left: 50%; top: 36%; width: 22px; height: 52%; transform: translateX(-50%); }
+.cl-handle { position: absolute; left: -36px; top: 0; width: 104px; height: 56px; background: var(--red); color: #fff; border: 5px solid var(--ink); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-family: var(--title); font-size: 20px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; box-shadow: 0 5px 0 var(--ink); }
+.cl-handle.back { transition: top .25s ease-out; }
+.cl-dots { display: flex; align-items: center; gap: 8px; }
+.cl-count { font-family: var(--title); font-size: 17px; font-weight: normal; color: #fff; margin-left: 2px; font-variant-numeric: tabular-nums; }
+.cl-dots i { width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--ink); background: #3a464c; }
+.cl-dots i.on { background: var(--yellow); }
+/* 세운 화면(선생님 안내 페이지를 휴대폰으로 볼 때): 그림 위, 레버 아래 */
+@media (orientation: portrait) { .cl { flex-direction: column; gap: 10px; } .cl-svg { height: auto; flex: none; } .cl-lever { flex: 1 1 0; height: auto; min-height: 150px; max-height: 260px; } }
 /* 적혈구 카드 */
 .rc { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
 .rc-reader { position: relative; width: min(560px, 90%); height: 110px; background: #3d4a52; border: 5px solid var(--ink); border-radius: 14px; }

@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#1c1219">
+<title>어몸어스 선생님 안내</title>
+<meta name="description" content="몸속 탐사대 추리 게임 어몸어스. 미션을 미리 해 보고, 시작 방법을 보고, 고칠 점을 문의해요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<!-- 미션 창(게임과 같은 모양)을 쓰려고 게임 공통 스타일을 불러와요. 게임용 화면 잠금은 아래에서 풀어요 -->
+<link rel="stylesheet" href="css/ui.css">
+<style>
+  :root {
+    --c-bg: #1c1219; --c-surface: #2b2230; --c-surface-2: #3a2f40; --c-line: #4a3f50;
+    --c-text: #f3eef2; --c-text-2: #d3cad1; --c-text-3: #a99fa8;
+    --c-accent: #ffcc33; --c-on-accent: #1a1018; --c-accent-weak: rgba(255, 204, 51, .14);
+    --c-link: #9fdcf5; --c-ok: #8be8a6; --c-bad: #ff9a9a; --max: 1180px;
+  }
+  html { color-scheme: dark; scrollbar-color: var(--c-surface-2) var(--c-bg); scroll-padding-top: 68px; }
+  /* 게임용 화면 잠금(ui.css) 풀기: 스크롤은 페이지 전체가 해요 (body가 스크롤 상자가 되면 맨 위 막대가 따라오지 않아요) */
+  html { overflow: auto; height: auto; }
+  body.tp { overflow: visible; height: auto; min-height: 100%; }
+  body.tp { background: var(--c-bg); color: var(--c-text); font: 500 1rem/1.65 'Noto Sans KR', system-ui, sans-serif;
+    user-select: text; -webkit-user-select: text; touch-action: auto; overscroll-behavior: auto; -webkit-text-size-adjust: 100%;
+    word-break: keep-all; overflow-wrap: break-word; }
+  a { color: var(--c-link); }
+  button, select, textarea { font: inherit; }
+  :focus-visible { outline: 3px solid var(--c-link); outline-offset: 2px; }
+  /* 미션 창 안에서는 게임처럼: 끌기가 화면 스크롤로 바뀌지 않게 */
+  body.tp .mpanel-ov { touch-action: none; user-select: none; -webkit-user-select: none; overscroll-behavior: contain; }
+
+  /* 맨 위 막대 */
+  .t-top { position: sticky; top: 0; z-index: 5; background: var(--c-bg); }
+  .t-top-in { max-width: var(--max); margin: 0 auto; padding: 6px 20px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .t-brand { font-family: Jua, sans-serif; font-size: 1.25rem; color: var(--c-accent); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+  .t-nav { display: flex; gap: 4px; }
+  .t-nav a { color: var(--c-text-2); text-decoration: none; font-weight: 700; min-height: 44px; padding: 0 12px; border-radius: 10px; display: inline-flex; align-items: center; }
+  .t-nav a:hover { background: var(--c-surface); color: var(--c-text); }
+
+  .t-main { max-width: var(--max); margin: 0 auto; padding: 4px 20px 24px; }
+  .t-sec { padding: 28px 0 12px; }
+  .t-h1 { font-family: Jua, sans-serif; font-weight: 400; font-size: 2rem; line-height: 1.3; letter-spacing: -.4px; margin: 12px 0 12px; }
+  .t-h2 { font-family: Jua, sans-serif; font-weight: 400; font-size: 1.625rem; line-height: 1.3; letter-spacing: -.3px; margin: 0 0 8px; }
+  .t-h3 { font-size: 1.0625rem; font-weight: 700; color: var(--c-text-2); margin: 28px 0 12px; }
+  .t-lead { color: var(--c-text-2); max-width: 40rem; margin: 0 0 16px; font-size: 1.0625rem; }
+
+  /* 게임 소개 */
+  .t-facts { list-style: none; margin: 0 0 24px; padding: 0; max-width: 40rem; }
+  .t-facts li { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 12px; padding: 8px 0; }
+  .t-facts b { color: var(--c-text-3); font-weight: 500; }
+  .t-start { background: var(--c-surface); border-radius: 16px; padding: 18px 20px; max-width: 40rem; }
+  .t-start ol { list-style: none; margin: 0; padding: 0; counter-reset: c; }
+  .t-start li { counter-increment: c; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; padding: 10px 0; }
+  .t-start li::before { content: counter(c); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--c-surface-2); font-weight: 700; font-size: .9375rem; }
+  .t-start li b { display: block; }
+  .t-start li span { color: var(--c-text-3); font-size: .9375rem; }
+  .t-start .t-act { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .t-why { color: var(--c-text-3); font-size: .9375rem; margin: 12px 0 0; }
+
+  .t-btn-main { height: 52px; border: 0; border-radius: 12px; padding: 0 22px; background: var(--c-accent); color: var(--c-on-accent); font-weight: 700; font-size: 1.0625rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+  .t-btn-weak { min-height: 48px; border: 0; border-radius: 10px; padding: 0 18px; background: var(--c-accent-weak); color: var(--c-accent); font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+  .t-btn-gray { min-height: 44px; border: 0; border-radius: 10px; padding: 0 16px; background: var(--c-surface-2); color: var(--c-text); font-weight: 700; cursor: pointer; }
+  .t-btn-main:disabled { opacity: .55; cursor: default; }
+
+  /* 미션 카드 */
+  .t-key { display: flex; flex-wrap: wrap; gap: 6px 20px; color: var(--c-text-3); font-size: .9375rem; margin: 0 0 4px; max-width: 46rem; }
+  .t-key b { color: var(--c-text-2); }
+  .t-rotate { display: none; background: var(--c-surface); border-radius: 12px; padding: 12px 14px; color: var(--c-text-2); font-size: .9375rem; margin: 12px 0 0; }
+  @media (max-width: 743px) and (orientation: portrait) { .t-rotate { display: block; } }
+  .t-grid { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+  .t-card { background: var(--c-surface); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .t-card h4 { font-family: Jua, sans-serif; font-weight: 400; font-size: 1.3125rem; line-height: 1.3; margin: 0; }
+  .t-meta { color: var(--c-text-3); font-size: .875rem; margin: 0; }
+  .t-learn { color: var(--c-text-2); font-size: .9375rem; margin: 0; }
+  .t-learn i { font-style: normal; color: var(--c-text-3); margin-right: 6px; }
+  .t-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
+  .t-step { min-height: 48px; padding: 6px 14px; border: 0; border-radius: 10px; background: var(--c-accent-weak); color: var(--c-accent); font-weight: 700; cursor: pointer;
+    display: inline-flex; flex-direction: column; align-items: flex-start; justify-content: center; line-height: 1.3; text-align: left; }
+  .t-step small { color: var(--c-text-2); font-weight: 500; font-size: .8125rem; }
+  .t-done { color: var(--c-ok); font-size: .875rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
+  .t-done svg { width: 18px; height: 18px; }
+  .t-asklink { align-self: flex-start; background: none; border: 0; padding: 0; min-height: 44px; color: var(--c-link); text-decoration: underline; cursor: pointer; font-size: .9375rem; }
+
+  /* 문의 */
+  .t-form { background: var(--c-surface); border-radius: 16px; padding: 20px; max-width: 40rem; display: grid; gap: 20px; }
+  .t-field { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .t-label { display: block; font-weight: 700; margin: 0 0 8px; padding: 0; }
+  .t-label small { color: var(--c-text-3); font-weight: 500; margin-left: 6px; }
+  .t-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .t-chip { position: relative; }
+  .t-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; accent-color: var(--c-accent); }
+  .t-chip span { min-height: 44px; padding: 0 16px; border-radius: 22px; background: var(--c-surface-2); color: var(--c-text); font-weight: 700; display: inline-flex; align-items: center; cursor: pointer; }
+  .t-chip input:checked + span { background: var(--c-text); color: var(--c-bg); }
+  .t-chip input:focus-visible + span { outline: 3px solid var(--c-link); outline-offset: 2px; }
+  .t-select, .t-text { width: 100%; background: #160f15; color: var(--c-text); border: 1px solid var(--c-line); border-radius: 10px; font-size: 1rem; }
+  .t-select { min-height: 48px; padding: 0 12px; }
+  .t-select option, .t-select optgroup { background: var(--c-surface); color: var(--c-text); }
+  .t-text { min-height: 170px; padding: 12px; resize: vertical; line-height: 1.6; display: block; }
+  .t-text::placeholder { color: #8d838c; }
+  .t-select:focus, .t-text:focus { border-color: var(--c-link); }
+  .t-count { text-align: right; color: var(--c-text-3); font-size: .875rem; font-variant-numeric: tabular-nums; margin-top: 6px; }
+  .t-note { color: var(--c-text-3); font-size: .875rem; margin: 0; }
+  .t-send { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .t-send .t-btn-main { flex: 1 1 100%; }
+  .t-msg { margin: 0; font-weight: 700; min-height: 1.6em; }
+  .t-msg.err { color: var(--c-bad); }
+  .t-thanks { background: var(--c-surface); border-radius: 16px; padding: 24px 20px; max-width: 40rem; }
+  .t-thanks h3 { font-family: Jua, sans-serif; font-weight: 400; font-size: 1.5rem; margin: 0 0 6px; color: var(--c-ok); }
+  .t-thanks p { margin: 0 0 16px; color: var(--c-text-2); }
+
+  /* 받은 문의 (만든 사람에게만 보여요) */
+  .t-inbox { display: grid; gap: 10px; max-width: 46rem; }
+  .t-item { background: var(--c-surface); border-radius: 14px; padding: 14px 16px; display: grid; gap: 6px; }
+  .t-item-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; color: var(--c-text-3); font-size: .875rem; }
+  .t-item-top b { color: var(--c-text); font-size: .9375rem; }
+  .t-item p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .t-empty { color: var(--c-text-3); }
+
+  .t-foot { max-width: var(--max); margin: 0 auto; padding: 28px 20px max(env(safe-area-inset-bottom), 36px); color: var(--c-text-3); font-size: .875rem; }
+  .t-foot p { margin: 0; }
+
+  @media (min-width: 744px) {
+    .t-h1 { font-size: 2.25rem; }
+    .t-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .t-send .t-btn-main { flex: none; min-width: 12rem; }
+  }
+  /* 휴대폰과 태블릿 세로: 시작 순서를 소개 바로 아래로 */
+  .t-intro { display: flex; flex-direction: column; }
+  .t-intro .t-start { order: 2; }
+  .t-intro .t-facts { order: 3; margin: 24px 0 0; }
+  @media (min-width: 1024px) {
+    .t-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .t-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 40px; align-items: start; }
+    .t-intro-lead { grid-column: 1; grid-row: 1; }
+    .t-intro .t-facts { grid-column: 1; grid-row: 2; margin: 0; }
+    .t-intro .t-start { grid-column: 2; grid-row: 1 / span 2; }
+  }
+</style>
+</head>
+<body class="tp">
+<header class="t-top">
+  <div class="t-top-in">
+    <a class="t-brand" href="#top">어몸어스</a>
+    <nav class="t-nav" aria-label="이 페이지 안 이동">
+      <a href="#missions">미션 해 보기</a>
+      <a href="#ask">문의</a>
+    </nav>
+  </div>
+</header>
+
+<main class="t-main" id="top">
+  <!-- 게임 소개와 시작 방법 -->
+  <section class="t-sec">
+    <h1 class="t-h1">몸속 탐사대 추리 게임, 어몸어스</h1>
+    <!-- 휴대폰: 소개 → 시작 순서 → 단원과 준비물 (시작 버튼이 첫 화면에 보이게) / 넓은 화면: 왼쪽 소개와 준비물, 오른쪽 시작 순서 -->
+    <div class="t-intro">
+      <p class="t-lead t-intro-lead">학생들이 나노 탐사대원이 되어 몸속을 돌아다니며 소화, 순환, 호흡, 배설 미션을 풀어요. 그 사이에 몰래 숨은 바이러스를 회의와 투표로 찾아내요. 회의 때마다 OX 문제도 나와요.</p>
+      <ul class="t-facts">
+        <li><b>단원</b><span>중학교 2학년 과학, 동물과 에너지</span></li>
+        <li><b>인원</b><span>한 반 전체, 학생마다 휴대폰이나 태블릿 1대</span></li>
+        <li><b>준비물</b><span>교사 컴퓨터와 TV, 학교 와이파이</span></li>
+        <li><b>비용</b><span>무료 (선생님 구글 계정으로 만든 무료 서버를 써요)</span></li>
+      </ul>
+      <div class="t-start">
+        <ol>
+          <li><div><b>내 서버 만들기</b><span>처음 한 번만 해요. 15분 정도 걸려요.</span>
+            <div class="t-act"><a class="t-btn-main" href="setup.html">내 서버 만드는 방법 보기</a></div></div></li>
+          <li><div><b>교사 화면 열기</b><span>TV에 띄우고, 만든 서버를 연결해요.</span>
+            <div class="t-act"><a class="t-btn-weak" href="host.html">교사 화면 열기</a></div></div></li>
+          <li><div><b>학생 들어오기</b><span>TV에 나온 QR을 찍으면 바로 들어와요.</span></div></li>
+        </ol>
+        <p class="t-why">학교마다 자기 서버를 써서 다른 학교 방과 섞이지 않고, 학생 닉네임과 게임 기록도 선생님 서버에만 남아요.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 미션 미리 해 보기 -->
+  <section class="t-sec" id="missions">
+    <h2 class="t-h2">미션 미리 해 보기</h2>
+    <p class="t-lead">게임 속 미션 창을 그대로 열어요. 점수나 기록은 남지 않아요. 이상한 곳이 있으면 카드 아래 '이 미션 문의하기'로 알려 주세요.</p>
+    <div class="t-key">
+      <span><b>공통 미션</b> 모두가 받아요</span>
+      <span><b>보이는 미션</b> 하는 모습이 주변 친구에게 보여요</span>
+      <span><b>넓은 맵에만</b> 교사 화면에서 넓은 맵을 고르면 나와요</span>
+    </div>
+    <p class="t-rotate">미션 창은 가로 화면에 맞춰 만들었어요. 휴대폰을 가로로 돌리면 보기 편해요.</p>
+    <div id="mission-list"></div>
+  </section>
+
+  <!-- 문의 -->
+  <section class="t-sec" id="ask">
+    <h2 class="t-h2">문의</h2>
+    <p class="t-lead">틀린 과학 내용, 고쳐야 할 점, 바라는 점을 알려 주세요. 만든 사람이 읽고 고쳐요.</p>
+    <form class="t-form" id="ask-form" novalidate>
+      <fieldset class="t-field">
+        <legend class="t-label">무엇을 알려 주실 건가요</legend>
+        <div class="t-chips" id="ask-kind"></div>
+      </fieldset>
+      <div class="t-field">
+        <label class="t-label" for="ask-mission">어느 미션인가요<small>고르지 않아도 돼요</small></label>
+        <select class="t-select" id="ask-mission"></select>
+      </div>
+      <div class="t-field">
+        <label class="t-label" for="ask-text">내용</label>
+        <textarea class="t-text" id="ask-text" maxlength="1000" placeholder="예: 혈구 스캔에서 백혈구 설명이 교과서와 달라요. 교과서에는 ...라고 나와요."></textarea>
+        <div class="t-count" id="ask-count">0 / 1000</div>
+      </div>
+      <p class="t-note">이름, 학교, 연락처는 적지 말아 주세요. 보내 주신 내용은 만든 사람만 읽어요.</p>
+      <div class="t-send">
+        <button class="t-btn-main" id="ask-send" type="submit">문의 보내기</button>
+        <p class="t-msg" id="ask-msg" role="status"></p>
+      </div>
+    </form>
+    <div class="t-thanks" id="ask-thanks" hidden>
+      <h3>보냈어요, 고맙습니다</h3>
+      <p>만든 사람이 읽고 고칠게요. 고친 내용은 이 게임을 쓰는 모든 학교에 함께 반영돼요.</p>
+      <button class="t-btn-gray" id="ask-again" type="button">하나 더 보내기</button>
+    </div>
+  </section>
+
+  <!-- 받은 문의: 기본 서버 암호로 등록한 컴퓨터(만든 사람)에서만 보여요 -->
+  <section class="t-sec" id="inbox-sec" hidden>
+    <h2 class="t-h2" id="inbox-h">받은 문의</h2>
+    <p class="t-lead">이 컴퓨터가 여진T 서버에 등록돼 있어서 보여요. 다른 선생님 화면에는 나오지 않아요.</p>
+    <div class="t-inbox" id="inbox"></div>
+  </section>
+</main>
+
+<footer class="t-foot">
+  <p>원작 Among Us</p>
+  <p>제작 여진T와 AI 친구들</p>
+</footer>
+
+<script type="module" src="js/teacher.js"></script>
+</body>
+</html>

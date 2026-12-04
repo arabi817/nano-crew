@@ -22,10 +22,23 @@
     <button id="btn-new" class="btn btn-yellow press big">새 방 만들기</button>
     <button id="btn-resume" class="btn btn-gray press big" hidden></button>
   </div>
+  <!-- 처음 온 선생님(내 서버도 없고, 기본 서버 암호로 등록한 컴퓨터도 아니면): 내 서버부터 연결 -->
+  <div class="need-box metal" id="need-box" hidden>
+    <h2 class="need-h">먼저 선생님 서버를 연결해요</h2>
+    <p class="need-p">어몸어스는 선생님 구글 계정의 무료 서버(Firebase)에서 돌아가요.<br>처음 한 번만 만들면 다음부터는 바로 방을 만들 수 있어요.</p>
+    <div class="need-btns">
+      <button id="btn-connect" class="btn btn-yellow press">내 서버 연결하기</button>
+      <a class="btn btn-gray press" href="setup.html">서버 만드는 방법 (15분)</a>
+    </div>
+    <div class="need-links">
+      <a href="teacher.html">어떤 게임인지 보고 미션 미리 해 보기</a>
+    </div>
+    <button id="btn-havepw" class="need-pw press" type="button">여진T 서버 암호가 있어요</button>
+  </div>
   <p id="start-msg" class="msg"></p>
-  <!-- 서버: 기본 서버(김여진 선생님) / 내 서버(다른 학교 선생님) -->
+  <!-- 서버: 기본 서버(제작자) / 내 서버(다른 학교 선생님) -->
   <div class="srv-box" id="srv-box"></div>
-  <details class="credit"><summary>정보</summary><p>원작 · Among Us<br>제작 · 유락여중 김여진 선생님과 AI 친구들</p></details>
+  <details class="credit"><summary>정보</summary><p>원작 · Among Us<br>제작 · 여진T와 AI 친구들</p></details>
 </section>
 
 <!-- 방 -->
@@ -47,6 +60,7 @@
       </div>
       <div class="qr-code" id="qr-code">----</div>
       <div class="qr-url" id="qr-url"></div>
+      <div class="qr-note" id="qr-note" hidden>내 서버 방이라 처음에는 QR이나 링크로 들어와요. 한 번 들어온 기기는 방 코드만 넣어도 돼요.</div>
       <div id="host-settings" class="set-box host-set"></div>
       <div id="set-steps"></div>
       <div class="imp-note">바이러스 수는 참가자가 적으면 시작할 때 자동으로 줄어요 (참가자 절반 미만)</div>

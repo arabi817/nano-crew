@@ -35,11 +35,19 @@ export const myServer = () => { try { return JSON.parse(localStorage.getItem('nc
 export const saveMyServer = c => { try { c ? localStorage.setItem('nc_my_server', JSON.stringify(c)) : localStorage.removeItem('nc_my_server'); } catch { } };
 
 // role: 'host'(교사 화면) / 'student'
-export function pickServer(role) {
+// remember: 학생 첫 화면만. 링크에 srv가 없으면 마지막으로 들어간 방의 서버(nc_last_srv)를 써요
+//   → 다른 학교 학생이 링크 없이 와도 자기 선생님 서버로 (친구들끼리 하기도 그 서버에서). 봇 창은 링크대로만.
+export function pickServer(role, { remember = false } = {}) {
   const q = new URLSearchParams(location.search);
   const fromLink = q.get('srv') && decodeServer(q.get('srv'));
   if (fromLink) return { cfg: fromLink, custom: true, srv: q.get('srv') };
   if (role === 'host') { const m = myServer(); if (m) return { cfg: m, custom: true, srv: encodeServer(m) }; }
+  if (remember && !q.has('local')) {
+    const s = lastServer(), c = s && decodeServer(s);
+    if (c && !isDefault(c)) return { cfg: c, custom: true, srv: s, remembered: true };
+  }
   return { cfg: DEFAULT, custom: false, srv: '' };
 }
+export const lastServer = () => { try { return localStorage.getItem('nc_last_srv') || ''; } catch { return ''; } };
+export const forgetLastServer = () => { try { localStorage.removeItem('nc_last_srv'); } catch { } };
 export const isDefault = cfg => cfg.projectId === DEFAULT.projectId;

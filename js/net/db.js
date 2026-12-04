@@ -35,9 +35,9 @@ function setIn(obj, s, v) {
 export function newStats() { return { inMsgs: 0, inBytes: 0, outMsgs: 0, outBytes: 0 }; }
 
 // role: 'host'(교사 화면) / 'student' — 어느 서버에 붙을지는 js/net/server.js가 정해요
-export async function createDB({ forceLocal = false, role = 'student' } = {}) {
+export async function createDB({ forceLocal = false, role = 'student', remember = false } = {}) {
   const q = new URLSearchParams(location.search);
-  const server = pickServer(role), firebaseConfig = server.cfg;
+  const server = pickServer(role, { remember }), firebaseConfig = server.cfg;
   const local = forceLocal || q.has('local') || !firebaseConfig.apiKey;
   if (!local) {
     const miss = ['apiKey', 'databaseURL', 'projectId', 'appId'].filter(k => !firebaseConfig[k]);

@@ -124,6 +124,17 @@ body[data-hv="ended"] :is(.hv-lobby, .hv-play, .hv-meet):not(.hv-ended) { displa
 .h-foot { display: flex; gap: 16px; padding: 16px 26px 22px; flex-wrap: wrap; background: rgba(20, 14, 20, .88); border-top: 5px solid var(--ink); }
 .h-foot #btn-end { margin-left: auto; }
 .h-foot .btn { font-size: 24px; }
+/* 처음 온 선생님: 내 서버부터 연결 (새 방 만들기·서버 칸은 숨김) */
+body[data-need="server"] .start-btns, body[data-need="server"] #srv-box { display: none; }
+.need-box { word-break: keep-all; width: min(620px, 92vw); display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; padding: 26px 24px; }
+.need-h { margin: 0; font-family: var(--title); font-weight: 400; font-size: 32px; color: var(--yellow); -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; }
+.need-p { margin: 0; font-size: 17px; line-height: 1.6; font-weight: 700; }
+.need-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 16px; margin-top: 4px; }
+.need-btns .btn { font-size: 24px; text-decoration: none; display: inline-flex; align-items: center; }
+.need-links { display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 700; }
+.need-links a { color: #9fdcf5; padding: 6px 4px; }
+.need-pw { background: none; border: 0; color: #cfd6da; text-decoration: underline; font-size: 14px; cursor: pointer; padding: 10px; min-height: 44px; }
+.qr-note { font-size: 15px; font-weight: 700; color: #ffe08a; line-height: 1.4; }
 /* 서버 칸 (첫 화면) */
 .srv-box { margin-top: 22px; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 16px; text-align: center; }
 .srv-now b { color: var(--yellow); }
