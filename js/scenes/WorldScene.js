@@ -24,7 +24,7 @@ export class WorldScene extends Phaser.Scene {
     cam.setBackgroundColor('#140c12');
     cam.setBounds(-400, -400, WORLD.w + 800, WORLD.h + 800);
     this.mapInfo = drawMap(this);
-    this.avatars = new Map(); this.motions = new Map(); this.bodies = new Map(); this.vis = {};
+    this.avatars = new Map(); this.motions = new Map(); this.parked = new Map(); this.bodies = new Map(); this.vis = {};
     this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT', false);
     this.input.keyboard.on('keydown-E', () => this.app.useAction());
     this.input.keyboard.on('keydown-Q', () => this.app.killAction());
@@ -60,7 +60,7 @@ export class WorldScene extends Phaser.Scene {
     // 내 구역 + 바로 옆 구역의 위치만 받아요
     this.zl = new ZoneListener(a.db, P.pos(a.code), {
       onPos: (k, v) => this.onPos(k, v),
-      onGone: k => this.motions.delete(k),
+      onGone: k => this.park(k),
     });
     this.zl.setZone(zoneAt(this.x, this.y));
     // 보이는 미션: 누가 어떤 미션을 하는 중인지
@@ -74,9 +74,20 @@ export class WorldScene extends Phaser.Scene {
 
   onPos(uid, v) {
     if (uid === this.app.uid) return;
+    const now = performance.now();
     let m = this.motions.get(uid);
-    if (!m) { m = new RemoteMotion(NET.interpDelayMs, 1000 / NET.sendHz); this.motions.set(uid, m); }
-    m.push(decodePos(v), performance.now());
+    if (!m) {
+      // 친구가 구역을 넘으면 '옛 칸 지움'이 '새 칸 씀'보다 먼저 올 때가 있어요.
+      // 그때 움직임을 새로 만들면 지나온 길을 잃고 앞으로 휙 튀어서, 1초 안에 다시 오면 하던 움직임을 이어 써요.
+      const pk = this.parked.get(uid); this.parked.delete(uid);
+      m = pk && now - pk.at < 1000 ? pk.m : new RemoteMotion(NET.interpDelayMs, this.sender.iv);
+      this.motions.set(uid, m);
+    }
+    m.push(decodePos(v), now);
+  }
+  park(uid) {
+    const m = this.motions.get(uid); if (!m) return;
+    this.motions.delete(uid); this.parked.set(uid, { m, at: performance.now() });
   }
 
   syncPlayers(players) {
@@ -90,7 +101,7 @@ export class WorldScene extends Phaser.Scene {
       av.setLook(p.c, p.hat || 0); av.online = p.on !== false;
       av.setLabel(nickOf(p) + (av.online ? '' : ' · 연결 중'));   // 와이파이가 끊긴 친구 (유령과 헷갈리지 않게 투명하게 하지 않아요)
     }
-    for (const [uid, av] of this.avatars) if (!players[uid]) { av.destroy(); this.avatars.delete(uid); }
+    for (const [uid, av] of this.avatars) if (!players[uid]) { av.destroy(); this.avatars.delete(uid); this.motions.delete(uid); this.parked.delete(uid); }
   }
 
   // 혈관 통로: 잠깐 사라졌다가 짝 통로에서 나타나요
@@ -154,8 +165,15 @@ export class WorldScene extends Phaser.Scene {
     const mates = a.priv?.mates || [];
     let visible = 0;
     for (const [uid, av] of this.avatars) {
-      const m = this.motions.get(uid);
-      if (!m || !m.has) { av.setAlpha(0); continue; }
+      let m = this.motions.get(uid);
+      if (!m) {   // 지움과 새로 씀이 다른 장면에 도착해도 깜빡이지 않게, 0.15초는 그대로 보여 줘요
+        const pk = this.parked.get(uid);
+        if (pk && now - pk.at < 150) m = pk.m;
+        else if (pk && now - pk.at >= 1000) this.parked.delete(uid);   // 이어 쓸 수 없게 된 것은 치워요
+      }
+      av.live = !!m?.has;   // 킬 대상 고를 때도 화면과 같은 기준
+      if (!av.live) { av.setAlpha(0); continue; }
+      m.iv = this.sender.iv;   // 대기실은 1초에 3번, 게임 중은 6번 오니까 받는 쪽 기준도 같이 (안 그러면 대기실 간격을 흔들림으로 착각)
       m.sample(now);
       av.setPos(m.x, m.y); av.update(dt, m.moving, m.face);
       const d = Math.hypot(m.x - this.x, m.y - this.y);
@@ -207,7 +225,7 @@ export class WorldScene extends Phaser.Scene {
           let kb = KILL_RANGE;
           for (const [uid, av] of this.avatars) {
             if (dead[uid] || mates.includes(uid) || !a.game?.members?.[uid] || av.dist == null) continue;
-            if (!this.motions.get(uid)?.has || av.dist >= kb) continue;
+            if (!av.live || av.dist >= kb) continue;
             kb = av.dist; near.kill = uid;
           }
         }

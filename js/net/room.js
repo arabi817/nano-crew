@@ -24,11 +24,25 @@ export const P = {
 };
 
 // extra: { free: true } = 친구들끼리 하기 (방을 만든 학생 패드가 심판도 해요)
+// 12시간 동안 새 판이 없던 방은 '오래된 방': 새 방을 만들 때 그 코드를 만나면 지우고 다시 써요.
+// (판 종료를 안 누른 방·친구들끼리 방이 쌓여 닉네임이 남거나 방 코드 9,000개가 모자라지 않게. 보안 규칙도 같은 12시간)
+export const ROOM_TTL_MS = 12 * 60 * 60 * 1000;
+export const isStaleRoom = (m, now) => !!m && Math.max(m.createdAt || 0, m.startedAt || 0) < now - ROOM_TTL_MS;
+
 export async function createRoom(db, extra = {}) {
   for (let i = 0; i < 20; i++) {
     const code = String(Math.floor(1000 + Math.random() * 9000));
-    if (await db.get(P.meta(code))) continue;
-    await db.set(P.meta(code), { hostUid: db.uid, createdAt: db.now(), state: 'lobby', ...extra });
+    const m = await db.get(P.meta(code));
+    if (m && !isStaleRoom(m, db.now())) continue;
+    // 오래된 방, 또는 meta 없이 남은 찌꺼기(늦게 도착한 위치 등)는 통째로 지워요. 규칙이 막으면 다른 코드로.
+    try { await db.remove(P.room(code)); } catch { if (m) continue; }
+    try { await db.set(P.meta(code), { hostUid: db.uid, createdAt: db.now(), state: 'lobby', ...extra }); }
+    catch (e) {
+      // 같은 순간 다른 선생님·학생이 같은 코드를 먼저 가져갔으면 다른 코드로.
+      // 아니면(교사 암호가 필요한 서버 등) 그대로 알려서 암호 창이 뜨게 해요.
+      if (await db.get(P.meta(code))) continue;
+      throw e;
+    }
     return code;
   }
   throw new Error('방 코드를 만들지 못했어요');
