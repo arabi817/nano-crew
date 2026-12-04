@@ -11,6 +11,7 @@ import { Judge } from './host/judge.js';
 import { settingsOf, settingsHTML, VISION_R, VISION_NAME } from './common/rules.js';
 import { callerText, avatarOf, PHASE_NAME, MEGAPHONE, MeetingFeed } from './game/shared.js';
 import { openSheet } from './ui/panel.js';
+import { loadMyOX, saveMyOX, newMyOXId, MYOX_MAX, MYOX_LEN } from './common/myox.js';
 import { sfx, setMuted, muted } from './common/sfx.js';
 import { $, esc } from './common/util.js';
 
@@ -19,6 +20,7 @@ let db, code = null, judge = null, lastMeetPhase = '', lastState = '', hostFeed 
 boot();
 async function boot() {
   drawServerBox();
+  $('#btn-myox').onclick = openMyOXSheet; drawMyOXBtn();
   try { db = await createDB({ role: 'host' }); } catch (e) { $('#start-msg').textContent = '서버 연결 실패: ' + e.message; return; }
   const badge = $('#mode-badge'); badge.hidden = false;
   if (db.mode === 'firebase') { badge.textContent = '온라인 서버 연결됨'; badge.classList.add('online'); }
@@ -216,6 +218,7 @@ function drawRoster() {
   $('#btn-chatmode').classList.toggle('on', free);
   const mm = !!settingsOf(judge.meta).meetMap;
   $('#btn-meetmap').textContent = `회의 때 지도: ${mm ? '보임' : '숨김'}`; $('#btn-meetmap').classList.toggle('on', mm);
+  drawMyOXBtn();
   const list = Object.entries(players).sort((a, b) => byNick(a[1], b[1]));
   const real = list.filter(([id]) => !isBot(id)), bots = list.length - real.length;
   $('#roster-count').textContent = `${real.length}명` + (bots ? ` + 봇 ${bots}` : '');
@@ -430,6 +433,60 @@ function askHostPassword(after) {
         try { await db.set(`hosts/${db.uid}`, pw); close(); after ? after() : $('#btn-new').click(); }
         catch { msg.textContent = '암호가 맞지 않아요.'; }
       };
+    },
+  });
+}
+
+// ───── 내 OX 문제: 선생님이 만든 문제를 이 컴퓨터 브라우저에만 저장 (js/common/myox.js) ─────
+// 고치는 창은 첫 화면에서만 열어요. 대기실(TV)에는 정답이 보이지 않게 개수만 알려요.
+function drawMyOXBtn() {
+  const d = loadMyOX(), n = d.list.length, note = $('#myox-note');
+  $('#btn-myox').textContent = n ? `내 OX 문제 고치기 (${n}개)` : '내 OX 문제 만들기';
+  note.hidden = !n;
+  note.textContent = n ? `내 OX 문제 ${n}개를 ${d.only ? '돌아가며 내요' : '먼저 내요'}. 고치기는 방을 만들기 전 첫 화면에서 해요.` : '';
+}
+function openMyOXSheet() {
+  openSheet({
+    title: '내 OX 문제',
+    html: `<div class="mox-warn"><b>이 컴퓨터에만 저장돼요</b>
+        다른 컴퓨터나 다른 브라우저에서 열면 보이지 않아요. 인터넷 사용 기록을 지워도 사라져요. 아끼는 문제는 따로 적어 두세요.</div>
+      <textarea class="srv-pw mox-in" rows="2" maxlength="${MYOX_LEN}" placeholder="예: 콩팥에서 오줌이 만들어진다." aria-label="OX 문제"></textarea>
+      <div class="inv-btns"><button class="btn mox-o press" data-add="O">정답 O로 넣기</button><button class="btn btn-red press" data-add="X">정답 X로 넣기</button></div>
+      <p class="mox-msg" aria-live="polite"></p>
+      <div class="mox-mode" role="group" aria-label="내는 방식"><button class="press" data-only="0">내 문제 먼저</button><button class="press" data-only="1">내 문제만</button></div>
+      <p class="mox-mode-note"></p>
+      <div class="mox-box"></div>`,
+    onMount: (ov) => {
+      const inp = ov.querySelector('.mox-in'), msg = ov.querySelector('.mox-msg');
+      const draw = () => {
+        const d = loadMyOX();
+        ov.querySelectorAll('[data-only]').forEach(b => b.classList.toggle('on', (b.dataset.only === '1') === d.only));
+        ov.querySelector('.mox-mode-note').textContent = d.only
+          ? '회의 때 내 문제만 돌아가며 나와요.' : '회의 때 내 문제를 먼저 내고, 다 내면 기본 문제에서 내요.';
+        ov.querySelector('.mox-box').innerHTML = d.list.length
+          ? `<ol class="mox-list">${d.list.map(q => `<li><div class="mox-row"><b class="mox-a ${q.a === 'O' ? 'o' : 'x'}">${q.a}</b><span class="mox-q">${esc(q.q)}</span><button class="srv-link" data-del="${esc(q.id)}">지우기</button></div></li>`).join('')}</ol>`
+          : '<p class="mox-empty">아직 만든 문제가 없어요. 없으면 기본 문제가 나와요.</p>';
+        drawMyOXBtn();
+      };
+      ov.querySelector('.sheet-body').onclick = e => {
+        const t = e.target.closest('button'); if (!t) return;
+        const d = loadMyOX();
+        if (t.dataset.add) {
+          const q = inp.value.replace(/\s+/g, ' ').trim();
+          if (!q) { msg.textContent = '문제를 먼저 적어 주세요.'; inp.focus(); return; }
+          if (d.list.length >= MYOX_MAX) { msg.textContent = `문제는 ${MYOX_MAX}개까지 넣을 수 있어요.`; return; }
+          if (d.list.some(x => x.q === q)) { msg.textContent = '같은 문제가 이미 있어요.'; return; }
+          d.list.push({ id: newMyOXId(), q, a: t.dataset.add });
+          if (!saveMyOX(d)) { msg.textContent = '저장하지 못했어요. 브라우저에서 사이트 데이터 저장을 켜 주세요.'; return; }
+          inp.value = ''; inp.focus(); msg.textContent = `넣었어요. 정답은 ${t.dataset.add}예요.`;
+        } else if (t.dataset.del) {
+          d.list = d.list.filter(x => x.id !== t.dataset.del); saveMyOX(d); msg.textContent = '지웠어요.';
+        } else if (t.dataset.only) {
+          d.only = t.dataset.only === '1'; saveMyOX(d); msg.textContent = '';
+        } else return;
+        draw();
+      };
+      draw();
     },
   });
 }

@@ -149,6 +149,27 @@ body[data-need="server"] .start-btns, body[data-need="server"] #srv-box { displa
 .inv-note { font-size: 13px; opacity: .85; }
 .inv-off { display: block; margin: 0 auto; }
 .srv-paste, .srv-pw { width: 100%; box-sizing: border-box; font: 14px/1.4 ui-monospace, monospace; padding: 10px; border: 3px solid var(--ink); border-radius: 10px; }
+/* 내 OX 문제 창 */
+.start-ox { margin-top: -6px; font-size: 22px; padding: 10px 22px; }
+body[data-need="server"] .start-ox { display: none; }
+.myox-note { margin-top: 12px; font-size: 14px; color: #ffe08a; opacity: 1; }
+.mox-warn { background: #fff3c4; color: var(--ink); border: 3px solid var(--ink); border-left-width: 10px; border-radius: 10px; padding: 10px 14px; font-size: 15px; font-weight: 700; line-height: 1.45; word-break: keep-all; }
+.mox-warn b { display: block; font-family: var(--title); font-weight: 400; font-size: 21px; color: #b3261e; margin-bottom: 2px; }
+.mox-in { font: 700 18px/1.4 var(--body); margin-top: 12px; resize: vertical; color: var(--ink); }
+.mox-o { background: #3b8bea; color: #fff; }
+.mox-msg { font-size: 15px; font-weight: 700; text-align: center; min-height: 1.4em; margin: 8px 0 4px; color: #ffe08a; }
+.mox-mode { display: flex; justify-content: center; }
+.mox-mode button { font-family: var(--title); font-size: 18px; padding: 6px 18px; min-height: 44px; border: 3px solid var(--ink); background: #9aa7ad; color: var(--ink); cursor: pointer; }
+.mox-mode button:first-child { border-radius: 10px 0 0 10px; } .mox-mode button:last-child { border-radius: 0 10px 10px 0; border-left: 0; }
+.mox-mode button.on { background: var(--yellow); }
+.mox-mode-note { font-size: 14px; text-align: center; opacity: .85; margin: 6px 0 10px; }
+.mox-list { margin: 0; padding: 0 0 0 30px; display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 700; }
+.mox-row { display: flex; align-items: center; gap: 10px; }
+.mox-a { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: 3px solid var(--ink); border-radius: 8px; font: 400 20px/1 var(--title); color: #fff; }
+.mox-a.o { background: #3b8bea; } .mox-a.x { background: var(--red); }
+.mox-q { flex: 1; min-width: 0; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.4; }
+.mox-row .srv-link { flex: none; }
+.mox-empty { font-size: 15px; text-align: center; opacity: .8; margin: 4px 0; }
 /* 회의 중: TV 화면 높이를 고정하고 채팅·투표 칸 안에서만 스크롤 (채팅이 늘어도 화면이 아래로 길어지지 않게) */
 body.host[data-hv="meet"] { overflow: hidden; }
 body[data-hv="meet"] .view-room { height: 100vh; overflow: hidden; }

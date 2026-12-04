@@ -5,6 +5,7 @@ import { P, isBot } from '../net/room.js';
 import { decodePos } from '../net/posSync.js';
 import { TABLE, SAB_SPOTS, useMap } from '../map/map.js';
 import { OX } from '../../data/ox.js';
+import { loadMyOX, oxAnswer } from '../common/myox.js';
 import { assignTasks, stepCount } from '../missions/index.js';
 import { CONTENT } from '../../data/content.js';
 import { settingsOf, KILL_RANGE, REPORT_RANGE, EMERGENCY_RANGE, REVEAL_MS, ALARM_MS, RESULT_MS, FIRST_SPEAK_MS, PICK_SPEAK_MS } from '../common/rules.js';
@@ -169,6 +170,12 @@ export class Judge {
   // ── 회의 ──
   pickQuestion() {
     const s = this.s, used = this.game.oxUsed || {};
+    const rand = l => l[Math.floor(Math.random() * l.length)];
+    // 선생님이 이 컴퓨터에 만든 문제를 먼저 내요. '내 문제만'이면 다 낸 뒤에도 내 문제에서 다시 골라요.
+    const mine = loadMyOX(), my = mine.list.map(q => ({ ...q, i: q.id }));
+    const myFresh = my.filter(q => !used[q.i]);
+    if (myFresh.length) return rand(myFresh);
+    if (mine.only && my.length) return rand(my);
     let pool = OX.map((q, i) => ({ ...q, i })).filter(q => s.unit === 'all' || q.unit === s.unit);
     if (!pool.length) pool = OX.map((q, i) => ({ ...q, i }));
     const fresh = pool.filter(q => !used[q.i]);
@@ -221,7 +228,7 @@ export class Judge {
     const now = this.db.now(), s = this.s, base = `meet/${m.id}`;
     this.allVotedAt = 0;
     if (phase === 'ox') {
-      const ans = OX[m.q.i]?.a, right = {};
+      const ans = oxAnswer(m.q.i), right = {};
       for (const id of this.aliveVoters()) right[id] = this.cur.ans[id] === ans;
       this.db.update(this.R, {
         [`${base}/right`]: right,

@@ -7,7 +7,7 @@ import { COLORS, nickKey } from './common/colors.js';
 import { ROOMS, LOBBY, useMap, randomPointIn, spawnPoint, route, nearestRoomId, zoneAt, nearZones } from './map/map.js';
 import { NET } from '../config.js';
 import { $ } from './common/util.js';
-import { OX } from '../data/ox.js';
+import { oxAnswer } from './common/myox.js';
 
 const SPEED = 270;
 let db, code, bots = [], phase = 'lobby', players = {}, timer = 0, unsubs = [];
@@ -101,7 +101,7 @@ function onBotGame(g) {
   const base = P.meet(code, m.id);
   const same = () => game.meeting?.startAt === m.startAt;   // 그 회의가 아직 열려 있을 때만 (끝난 판의 늦은 답이 새 판에 섞이지 않게)
   if (m.phase === 'ox') {
-    const ans = OX[m.q.i]?.a, wait = Math.max(0, m.startAt - db.now());
+    const ans = oxAnswer(m.q.i), wait = Math.max(0, m.startAt - db.now());
     alive.forEach(b => setTimeout(() => {
       if (!same()) return;
       const a = Math.random() < 0.7 ? ans : (ans === 'O' ? 'X' : 'O');
