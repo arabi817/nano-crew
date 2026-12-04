@@ -200,7 +200,7 @@ body[data-phase="lobby"] .only-play, body[data-phase="playing"] .only-lobby { di
 .mpanel-sub.big { font-size: clamp(16px, 2.75vw, 26px); white-space: nowrap; margin-top: 10px; }   /* 소화효소 배선: 한 줄, 판에 가깝게 */
 .mpanel-sub .g-place { color: var(--yellow); }
 .mpanel-sub .g-flow { font-weight: 900; color: #fff; background: rgba(255, 204, 51, .22); border-radius: 6px; padding: 0 4px; }
-.mpanel-note { font-size: 14px; font-weight: 500; padding: 0 18px; margin-top: -6px; opacity: .6; }
+.mpanel-note { font-size: 14px; font-weight: 500; padding: 0 18px; margin-top: -6px; opacity: .75; }
 .mpanel-body { flex: 1; position: relative; overflow: hidden; touch-action: none; }
 .mpanel-done { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: rgba(20, 40, 24, .55); border-radius: 8px; font-family: var(--title); font-size: 44px; -webkit-text-stroke: 8px var(--ink); paint-order: stroke fill; }
 .mpanel-done .ico { width: 150px; height: 150px; animation: pop .4s cubic-bezier(.3, 1.6, .5, 1); }
