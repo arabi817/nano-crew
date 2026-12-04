@@ -2,105 +2,307 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>내 서버 만들기 · 어몸어스</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#1c1219">
+<title>내 서버 만들기 - 어몸어스</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
 <style>
-  :root { --ink: #1a1018; --bg: #1c1219; --card: #2b2230; --text: #f3eef2; --yellow: #ffcc33; --sky: #9fdcf5; --soft: #cfc6cd; }
+  :root {
+    --bg: #1c1219; --surface: #2b2230; --surface-2: #3a2f40; --line: #463a4c;
+    --text: #f3eef2; --text-2: #d3cad1; --text-3: #a99fa8;
+    --accent: #ffcc33; --on-accent: #1a1018; --accent-weak: rgba(255, 204, 51, .14);
+    --hl: #ff4d4d; --hl-badge: #e03131; --nav-h: 56px; --max: 1180px;
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 500 16px/1.65 'Noto Sans KR', sans-serif; }
-  main { max-width: 760px; margin: 0 auto; padding: 28px 16px 60px; }
-  h1 { font-family: Jua, sans-serif; font-weight: 400; font-size: 34px; margin: 0 0 6px; color: var(--yellow); }
-  .lead { color: var(--soft); margin: 0 0 22px; }
-  .why { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 26px; }
-  .why div { background: var(--card); border: 3px solid var(--ink); border-radius: 12px; padding: 10px 14px; font-size: 15px; }
-  .why b { display: block; color: var(--sky); }
-  .step { background: var(--card); border: 4px solid var(--ink); border-radius: 16px; padding: 16px 18px; margin: 0 0 14px; }
-  .step h2 { font-family: Jua, sans-serif; font-weight: 400; font-size: 23px; margin: 0 0 8px; display: flex; gap: 10px; align-items: center; }
-  .step h2 span { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--yellow); color: var(--ink); font-size: 20px; flex: none; }
-  ol { margin: 0; padding-left: 22px; } li { margin: 3px 0; }
-  code { background: #120c11; padding: 1px 6px; border-radius: 6px; font-size: 14px; }
-  .tip { margin-top: 8px; font-size: 14px; color: var(--soft); }
-  .copy { margin-top: 10px; font: 900 16px 'Noto Sans KR', sans-serif; background: var(--yellow); color: var(--ink); border: 3px solid var(--ink); border-radius: 10px; padding: 8px 16px; cursor: pointer; }
-  .ok { color: #8be8a6; font-weight: 900; margin-left: 8px; }
-  a { color: var(--sky); }
-  @media (max-width: 480px) { h1 { font-size: 28px; } }
+  html { color-scheme: dark; scrollbar-color: var(--surface-2) var(--bg); }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 500 1rem/1.65 'Noto Sans KR', system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+  a { color: #9fdcf5; }
+  button { font: inherit; }
+
+  /* 맨 위: 제목, 몇 단계째인지, 진행 막대 */
+  .top { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 4px 20px 10px; }
+  .top-row { max-width: var(--max); margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .brand { font-family: Jua, sans-serif; font-size: 1.25rem; color: var(--accent); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+  .count { color: var(--text-2); font-size: .9375rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bar { max-width: var(--max); margin: 8px auto 0; height: 6px; border-radius: 3px; background: var(--surface); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s ease-out; }
+
+  main { max-width: var(--max); margin: 0 auto; padding: 16px 20px calc(var(--nav-h) + 56px + env(safe-area-inset-bottom)); display: grid; gap: 20px; }
+  .chap { margin: 0 0 4px; color: var(--text-2); font-size: .9375rem; }
+  h1 { font-family: Jua, sans-serif; font-weight: 400; font-size: 1.875rem; line-height: 1.3; letter-spacing: -.4px; margin: 0 0 12px; }
+  .body p { margin: 0 0 10px; }
+  .body ol { margin: 0 0 10px; padding-left: 1.4em; }
+  .body li { margin: 4px 0; }
+  /* 화면에 보이는 버튼 이름 */
+  .k { display: inline-block; background: var(--surface-2); color: var(--text); border-radius: 6px; padding: 0 8px; font-weight: 700; line-height: 1.6; }
+  code { background: #120c11; border-radius: 6px; padding: 1px 6px; font-size: .9em; word-break: break-all; }
+  #tipbox:empty { display: none; }
+  #tipbox .tip { margin: 0; }
+  @media (min-width: 1024px) { #tipbox .tip { margin-top: 14px; } }
+  .tip { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--surface); color: var(--text-2); font-size: .9375rem; }
+  .act { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .btn-weak { height: 48px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--accent-weak); color: var(--accent); font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+  .btn-weak svg { width: 20px; height: 20px; }
+  .done-msg { color: #8be8a6; font-weight: 700; }
+
+  /* 사진: 누를 곳에 빨간 테두리 */
+  figure { margin: 0; min-width: 0; }
+  .frame { position: relative; border-radius: 12px; background: #fff; cursor: zoom-in; outline: 1px solid rgba(255, 255, 255, .08); }
+  .frame img { display: block; width: 100%; height: auto; border-radius: 12px; }
+  .hl { position: absolute; border: 3px solid var(--hl); border-radius: 8px; box-shadow: 0 0 0 4px rgba(255, 77, 77, .22); pointer-events: none; }
+  .hl[data-n]::before { content: attr(data-n); position: absolute; top: -29px; left: -3px; width: 26px; height: 26px; border-radius: 50%; background: var(--hl-badge); color: #fff; font: 700 15px/26px 'Noto Sans KR', sans-serif; text-align: center; }
+  /* 설명 글 속 번호: 사진의 빨간 번호와 같은 모양 */
+  .n { display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; border-radius: 50%; background: var(--hl-badge); color: #fff; font-weight: 700; font-size: .8125rem; line-height: 1; vertical-align: .1em; margin-right: 2px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .hl { animation: pulse 1.8s ease-in-out infinite; }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 9px rgba(255, 77, 77, .12); } }
+  }
+  figcaption { margin-top: 8px; color: var(--text-3); font-size: .875rem; }
+
+  /* 첫 화면: 무엇을 하는지, 순서 */
+  .facts { list-style: none; margin: 4px 0 0; padding: 0; }
+  .facts li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 12px; padding: 10px 0; }
+  .facts b { color: var(--text-3); font-weight: 500; }
+  .plan { background: var(--surface); border-radius: 16px; padding: 18px 20px; }
+  .plan h2 { margin: 0 0 8px; font-size: 1rem; color: var(--text-2); font-weight: 700; }
+  .plan ol { list-style: none; margin: 0; padding: 0; counter-reset: c; }
+  .plan li { counter-increment: c; display: flex; align-items: center; gap: 12px; padding: 10px 0; font-weight: 700; }
+  .plan li::before { content: counter(c); flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--text); font-size: .9375rem; }
+  .plan li small { display: block; color: var(--text-3); font-weight: 500; font-size: .875rem; }
+  .skip { margin-top: 18px; background: none; border: 0; padding: 0; color: #9fdcf5; text-decoration: underline; cursor: pointer; min-height: 44px; }
+
+  /* 아래: 이전, 다음 */
+  .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 18px 20px max(env(safe-area-inset-bottom), 16px); background: linear-gradient(to top, var(--bg) 72%, rgba(28, 18, 25, 0)); }
+  .nav-in { max-width: var(--max); margin: 0 auto; display: flex; gap: 12px; }
+  .btn { height: var(--nav-h); border: 0; border-radius: 12px; padding: 0 22px; font-weight: 700; font-size: 1.0625rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+  .btn-gray { background: var(--surface-2); color: var(--text); flex: none; }
+  .btn-main { background: var(--accent); color: var(--on-accent); flex: 1; }
+  .btn:focus-visible, .btn-weak:focus-visible, .frame:focus-visible, .skip:focus-visible { outline: 3px solid #9fdcf5; outline-offset: 2px; }
+  .btn[hidden] { display: none; }
+
+  /* 사진 크게 보기 */
+  dialog { border: 0; padding: 0; background: var(--bg); color: var(--text); width: min(100% - 24px, 1100px); max-height: calc(100dvh - 24px); border-radius: 16px; }
+  dialog::backdrop { background: rgba(10, 6, 9, .8); }
+  .big-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px 10px 18px; position: sticky; top: 0; background: var(--bg); }
+  .big-head span { color: var(--text-2); font-size: .9375rem; }
+  .big-scroll { overflow: auto; padding: 0 12px 12px; }
+  .big-scroll .frame { cursor: default; min-width: 760px; }
+
+  @media (min-width: 744px) {
+    h1 { font-size: 2.125rem; }
+    main { padding-top: 24px; }
+  }
+  /* 휴대폰: 사진이 작아서 번호도 작게 (작은 버튼을 덜 가리게) */
+  @media (max-width: 743px) {
+    .hl[data-n]::before { width: 20px; height: 20px; top: -23px; left: -3px; font-size: 12px; line-height: 20px; }
+  }
+  /* 태블릿 세로: 한 칸이라 글줄이 너무 길지 않게 */
+  @media (min-width: 744px) and (max-width: 1023px) {
+    main { max-width: 46rem; }
+  }
+  /* 넓은 화면: 왼쪽 설명, 오른쪽 사진 */
+  @media (min-width: 1024px) {
+    main { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 36px; row-gap: 0; align-items: start; }
+    .text { grid-column: 1; grid-row: 1; }
+    #side { grid-column: 2; grid-row: 1 / span 2; }
+    #tipbox { grid-column: 1; grid-row: 2; }
+    .nav-in { justify-content: flex-end; }
+    .btn-main { flex: none; min-width: 16rem; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <h1>내 서버 만들기</h1>
-  <p class="lead">다른 학교 선생님이 어몸어스를 쓰실 때, 학생들이 접속할 <b>무료 서버(Firebase)</b>를 선생님 구글 계정으로 하나 만들어요. 처음 한 번만, 10~15분이면 돼요.</p>
-  <div class="why">
-    <div><b>왜 필요해요?</b>무료 서버 하나는 동시 접속 100명까지예요. 학교마다 자기 서버를 쓰면 서로 막히지 않아요.</div>
-    <div><b>돈이 드나요?</b>아니요. 무료(Spark) 요금제로 충분하고 카드 등록도 필요 없어요.</div>
-    <div><b>학생 정보는요?</b>이름·이메일을 받지 않아요. 닉네임과 게임 진행만 잠깐 저장돼요.</div>
+<header class="top">
+  <div class="top-row">
+    <a class="brand" href="host.html">어몸어스 내 서버 만들기</a>
+    <span class="count" id="count"></span>
   </div>
+  <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+</header>
 
-  <section class="step"><h2><span>1</span>프로젝트 만들기</h2>
-    <ol>
-      <li><a href="https://console.firebase.google.com" target="_blank" rel="noopener">Firebase 콘솔</a>에 구글 계정으로 들어가요.</li>
-      <li><b>프로젝트 만들기</b>(또는 '프로젝트 추가')를 눌러요. 이름은 예) <code>amomus-우리학교</code></li>
-      <li><b>Google 애널리틱스는 꺼요</b> → 프로젝트 만들기</li>
-    </ol>
-    <p class="tip">버튼 이름은 구글이 가끔 바꿔요. 비슷한 이름을 찾으면 돼요.</p>
+<main id="main">
+  <section class="text">
+    <p class="chap" id="chap"></p>
+    <h1 id="title" tabindex="-1"></h1>
+    <div class="body" id="body"></div>
   </section>
-
-  <section class="step"><h2><span>2</span>익명 로그인 켜기</h2>
-    <ol>
-      <li>왼쪽 메뉴 <b>빌드(Build) → Authentication</b> → <b>시작하기</b></li>
-      <li><b>로그인 방법(Sign-in method)</b> 탭 → <b>익명(Anonymous)</b> → <b>사용 설정</b> 켜고 저장</li>
-    </ol>
-    <p class="tip">학생이 이름·이메일 없이 들어오게 해 주는 기능이에요.</p>
-  </section>
-
-  <section class="step"><h2><span>3</span>실시간 데이터베이스 만들기</h2>
-    <ol>
-      <li>왼쪽 메뉴 <b>빌드 → Realtime Database</b> → <b>데이터베이스 만들기</b></li>
-      <li>위치: <b>싱가포르 (asia-southeast1)</b> (한국에서 가장 가까워요)</li>
-      <li>보안 규칙: <b>잠금 모드로 시작</b> → 사용 설정</li>
-    </ol>
-  </section>
-
-  <section class="step"><h2><span>4</span>보안 규칙 붙여 넣기</h2>
-    <ol>
-      <li>Realtime Database 화면 위쪽 <b>규칙(Rules)</b> 탭</li>
-      <li>안의 글을 <b>모두 지우고</b>, 아래 버튼으로 복사한 규칙을 붙여 넣어요.</li>
-      <li><b>게시(Publish)</b></li>
-    </ol>
-    <button class="copy" id="copy-rules">규칙 복사하기</button><span class="ok" id="copied" hidden>복사했어요!</span>
-    <p class="tip">학생이 개발자 도구로 들여다봐도 누가 바이러스인지 알 수 없게 막아 주는 규칙이에요.</p>
-  </section>
-
-  <section class="step"><h2><span>5</span>웹 앱 등록하고 설정값 복사</h2>
-    <ol>
-      <li>왼쪽 위 <b>톱니바퀴 → 프로젝트 설정</b></li>
-      <li>아래쪽 '내 앱'에서 <b>웹 아이콘 <code>&lt;/&gt;</code></b> → 앱 닉네임 아무거나 → <b>Firebase Hosting은 체크하지 않기</b> → 앱 등록</li>
-      <li>화면에 나온 <code>const firebaseConfig = { apiKey: "...", ... };</code> 부분을 <b>통째로 복사</b>해요.</li>
-    </ol>
-    <p class="tip">이 값은 비밀번호가 아니라 '서버 주소' 같은 거라 학생 링크에 들어가도 괜찮아요. 보안은 4단계 규칙이 지켜요.<br>
-      <code>databaseURL</code>이 안 보이면 Realtime Database 화면 맨 위의 <code>https://…firebasedatabase.app</code> 주소도 함께 복사해 두세요.</p>
-  </section>
-
-  <section class="step"><h2><span>6</span>교사 화면에 붙여 넣기</h2>
-    <ol>
-      <li><a href="host.html">교사 화면</a>을 열고 첫 화면 아래 <b>[내 서버 연결하기]</b></li>
-      <li>5단계에서 복사한 글을 붙여 넣고 <b>[연결 시험하고 저장]</b></li>
-      <li>"연결 성공!"이 나오면 끝이에요. 이 컴퓨터는 다음부터 자동으로 내 서버를 써요.</li>
-    </ol>
-    <p class="tip">문제가 있으면 무엇이 빠졌는지 알려 줘요 (예: "익명 로그인이 꺼져 있어요"). 다른 컴퓨터에서 방을 만들 때는 6단계만 다시 하면 돼요.<br>
-      학생은 따로 할 일이 없어요. 선생님 방의 QR·링크에 선생님 서버 정보가 함께 들어가요.</p>
-  </section>
+  <div id="side"></div>
+  <div id="tipbox"></div>
 </main>
+
+<nav class="nav" aria-label="단계 넘기기">
+  <div class="nav-in">
+    <button class="btn btn-gray" id="prev">이전</button>
+    <button class="btn btn-main" id="next">다음</button>
+  </div>
+</nav>
+
+<dialog id="big" aria-label="사진 크게 보기">
+  <div class="big-head"><span>빨간 테두리를 누르면 돼요</span><button class="btn btn-gray" id="big-close" style="height:44px">닫기</button></div>
+  <div class="big-scroll" id="big-body"></div>
+</dialog>
+
 <script>
-  document.getElementById('copy-rules').onclick = async () => {
+// 단계 목록. hl: 빨간 테두리 [왼쪽, 위, 너비, 높이] (사진 크기에 대한 %), 여러 개면 번호가 붙어요
+// 사진은 2026년 12월 Firebase 콘솔(1024×640 창)을 시험 프로젝트로 실제로 따라 하며 찍었어요. 이메일과 키 값은 흐리게 했어요.
+// 장 번호(1~6단계)는 교사 화면의 오류 안내("안내 2단계", "안내 4단계", "안내 5단계")와 맞춰 두었어요.
+const IMG = 'assets/setup/';
+const N = n => `<span class="n">${n}</span>`;
+const CHAPTERS = ['프로젝트 만들기', '익명 로그인 켜기', '데이터베이스 만들기', '보안 규칙 넣기', '설정값 복사하기', '교사 화면에 연결하기'];
+const STEPS = [
+  { intro: true },
+  // 1. 프로젝트 만들기
+  { ch: 0, title: 'Firebase 콘솔을 열어요',
+    body: `<p>아래 버튼으로 Firebase 콘솔을 열고 구글 계정으로 로그인해요.</p><p>그다음 <span class="k">새 Firebase 프로젝트 만들기</span>를 눌러요.</p>`,
+    link: ['Firebase 콘솔 열기', 'https://console.firebase.google.com'], img: '01.jpg', hl: [[3.4, 39.5, 39.9, 19.2]] },
+  { ch: 0, title: '프로젝트 이름을 적어요',
+    body: `<p>${N(1)} 이름을 영어로 적고 ${N(2)} <span class="k">계속</span>을 눌러요.</p><p>예) <code>amomus-myschool</code></p>`,
+    tip: '한글은 쓸 수 없어요. 영어 소문자, 숫자, 빼기(-)만 돼요. 처음 만드는 계정이면 약관 동의 칸도 나와요.', img: '02.jpg', hl: [[12.3, 52.1, 59.8, 10.8], [59.2, 80.3, 22.3, 10.7]] },
+  { ch: 0, title: 'Gemini는 꺼도 돼요',
+    body: `<p>어몸어스에는 필요 없어요. ${N(1)} 스위치를 끄고 ${N(2)} <span class="k">계속</span>을 눌러요.</p>`, img: '03.jpg', hl: [[11.6, 52, 26.8, 9.4], [59.2, 80.2, 22.3, 10.7]] },
+  { ch: 0, title: 'Google 애널리틱스도 꺼요',
+    body: `<p>${N(1)} 스위치를 끄고 ${N(2)} <span class="k">프로젝트 만들기</span>를 눌러요.</p>`, img: '04.jpg', hl: [[11.6, 62.2, 37.3, 9.4], [59.2, 80.3, 22.3, 10.7]] },
+  { ch: 0, title: '프로젝트가 생겼어요',
+    body: `<p>30초쯤 기다리면 이 화면이 나와요. <span class="k">계속</span>을 눌러요.</p>`, img: '05.jpg', hl: [[46.3, 62.8, 7.5, 7.5]] },
+  // 2. 익명 로그인
+  { ch: 1, title: 'Authentication을 열어요',
+    body: `<p>왼쪽 메뉴에서 ${N(1)} <span class="k">보안</span>에 마우스를 올리고 ${N(2)} <span class="k">Authentication</span>을 눌러요.</p>`, img: '06.jpg', hl: [[0.6, 38.4, 24, 6.4], [25.2, 45.6, 22.8, 6.4]] },
+  { ch: 1, title: '시작하기를 눌러요',
+    body: `<p>가운데 <span class="k">시작하기</span>를 눌러요.</p>`, img: '07.jpg', hl: [[28.3, 41.6, 9.7, 7.5]] },
+  { ch: 1, title: '익명을 골라요',
+    body: `<p><span class="k">로그인 방법</span> 화면 왼쪽 <b>기본 제공업체</b>에서 <span class="k">익명</span>을 눌러요.</p>`,
+    tip: '학생이 이름이나 이메일 없이 들어오게 해 주는 기능이에요.', img: '08.jpg', hl: [[30.5, 72.2, 15.7, 10]] },
+  { ch: 1, title: '익명을 켜고 저장해요',
+    body: `<p>${N(1)} <span class="k">사용 설정</span> 스위치를 켜고 ${N(2)} <span class="k">저장</span>을 눌러요.</p>`,
+    tip: '자동 정리 칸은 그대로 둬도 돼요.', img: '09.jpg', hl: [[73.4, 43.6, 11.6, 7.2], [78, 84, 7.5, 7.5]] },
+  // 3. 데이터베이스
+  { ch: 2, title: 'Realtime Database를 열어요',
+    body: `<p>왼쪽 메뉴에서 ${N(1)} <span class="k">데이터베이스 및 스토리지</span>에 마우스를 올리고 ${N(2)} <span class="k">Realtime Database</span>를 눌러요.</p>`,
+    tip: 'Firestore가 아니라 Realtime Database예요. 이름이 비슷하니 잘 보고 눌러요.', img: '10.jpg', hl: [[0.6, 47.6, 24, 6.4], [25.2, 69.1, 22.8, 6.4]] },
+  { ch: 2, title: '데이터베이스 만들기를 눌러요',
+    body: `<p>가운데 <span class="k">데이터베이스 만들기</span>를 눌러요.</p>`, img: '11.jpg', hl: [[28.3, 46.9, 16.3, 7.5]] },
+  { ch: 2, title: '위치는 싱가포르로 골라요',
+    body: `<p>${N(1)} <span class="k">싱가포르(asia-southeast1)</span>를 고르고 ${N(2)} <span class="k">다음</span>을 눌러요.</p>`,
+    tip: '한국에서 가장 가까워서 학생 화면이 빨라요.', img: '12.jpg', hl: [[17.8, 51.6, 39.3, 7.5], [74.8, 70, 7.5, 7.5]] },
+  { ch: 2, title: '잠금 모드로 시작해요',
+    body: `<p>${N(1)} <span class="k">잠금 모드로 시작</span>을 고르고 ${N(2)} <span class="k">사용 설정</span>을 눌러요.</p>`,
+    tip: '잠금 모드라도 괜찮아요. 다음 단계에서 어몸어스용 규칙으로 바꿔요.', img: '13.jpg', hl: [[18.4, 39.4, 16.4, 6.8], [72.5, 81.6, 9.7, 7.5]] },
+  // 4. 보안 규칙
+  { ch: 3, title: '규칙 탭을 열어요',
+    body: `<p>데이터베이스가 만들어지면 위쪽 <span class="k">규칙</span> 탭을 눌러요.</p>`, img: '14.jpg', hl: [[32.3, 21.9, 6.9, 8.2]] },
+  { ch: 3, title: '규칙을 바꿔 넣고 게시해요',
+    body: `<ol><li>아래 <b>규칙 복사하기</b>를 눌러요.</li><li>${N(1)} 규칙 칸을 누르고 <span class="k">Ctrl</span>+<span class="k">A</span>로 모두 고른 뒤 <span class="k">Ctrl</span>+<span class="k">V</span>로 붙여 넣어요.</li><li>${N(2)} 위에 생긴 <span class="k">게시</span>를 눌러요.</li></ol>`,
+    copyRules: true, tip: '맥은 Ctrl 대신 command를 눌러요. 이 규칙은 컴퓨터를 잘 아는 학생도 누가 바이러스인지 들여다보지 못하게 막아 줘요.', img: '15.jpg', hl: [[27.2, 53.6, 63.4, 45.4], [47.1, 37.2, 6.8, 7.5]] },
+  // 5. 설정값
+  { ch: 4, title: '프로젝트 설정을 열어요',
+    body: `<p>왼쪽 메뉴에서 ${N(1)} <span class="k">설정</span>에 마우스를 올리고 ${N(2)} <span class="k">일반</span>을 눌러요.</p>`, img: '16.jpg', hl: [[0.8, 18.4, 22.5, 5.2], [24.6, 20.5, 22.3, 5]] },
+  { ch: 4, title: '웹 앱을 추가해요',
+    body: `<p>아래로 내려 <b>내 앱</b>에서 <span class="k">&lt;/&gt;</span> 모양 아이콘을 눌러요.</p>`, img: '17.jpg', hl: [[54, 66.6, 7.5, 11.9]] },
+  { ch: 4, title: '앱 이름을 적고 등록해요',
+    body: `<p>${N(1)} 이름은 아무거나 적어요. 예) <code>amomus</code></p><p><b>Firebase 호스팅</b> 칸은 비워 두고 ${N(2)} <span class="k">앱 등록</span>을 눌러요.</p>`, img: '18.jpg', hl: [[11.5, 48.2, 39.3, 7.5], [11.5, 73.2, 8.4, 7.5]] },
+  { ch: 4, title: '설정값을 복사해요',
+    body: `<p>${N(1)} 이 부분이 선생님 서버의 설정값이에요.</p><p>${N(2)} 오른쪽 아래 복사 버튼을 누르면 통째로 복사돼요.</p>`,
+    tip: '이 값은 비밀번호가 아니라 서버 주소 같은 거예요. 학생 링크에 들어가도 괜찮고, 보안은 앞에서 넣은 규칙이 지켜요. 창을 닫았다면 프로젝트 설정 아래쪽 내 앱에서 다시 볼 수 있어요.', img: '19.jpg', hl: [[13.5, 29.7, 65.2, 29.6], [74.2, 66.3, 5.1, 8.2]] },
+  // 6. 교사 화면
+  { ch: 5, title: '교사 화면을 열어요',
+    body: `<p>아래 버튼으로 교사 화면을 열고, 첫 화면 아래 <span class="k">내 서버 연결하기</span>를 눌러요.</p>`,
+    link: ['교사 화면 열기', 'host.html'], img: '20.jpg', hl: [[41.9, 81.4, 16.2, 9.3]] },
+  { ch: 5, title: '붙여 넣고 연결해요',
+    body: `<p>${N(1)} 복사한 설정값을 붙여 넣고 ${N(2)} <span class="k">연결 시험하고 저장</span>을 눌러요.</p><p>10초쯤 지나면 <b>연결 성공</b>이 나와요.</p>`,
+    tip: '문제가 있으면 무엇이 빠졌는지 알려 줘요. 예) "익명 로그인이 꺼져 있어요"가 나오면 2단계로 돌아가요.', img: '21.jpg', hl: [[21.4, 41, 57.3, 30.3], [21.4, 73.2, 25.5, 12]] },
+  { ch: 5, title: '끝났어요. 방을 만들어 봐요', last: true,
+    body: `<p>${N(1)} <b>지금 서버</b>에 선생님 프로젝트 이름이 보이면 끝이에요.</p><p>${N(2)} <span class="k">새 방 만들기</span>로 수업을 시작해요.</p>`,
+    tip: '학생은 따로 할 일이 없어요. 방의 QR과 링크에 선생님 서버 정보가 함께 들어가요. 다른 컴퓨터에서 방을 만들 때는 6단계만 다시 하면 돼요.', img: '22.jpg', hl: [[36.9, 72.1, 26.2, 5.5], [37.3, 43.1, 25.4, 15.5]] },
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const ICON_OUT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+const ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>';
+const LAST = STEPS.length - 1, WORK = STEPS.length - 1;   // 첫 화면은 세지 않아요
+let cur = 0;
+
+function frameHTML(s, alt) {
+  const many = s.hl.length > 1;
+  return `<div class="frame"><img src="${IMG + s.img}" alt="${esc(alt)}" width="800" height="500">` +
+    s.hl.map((r, i) => `<div class="hl" ${many ? `data-n="${i + 1}"` : ''} style="left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%"></div>`).join('') + '</div>';
+}
+
+function render(focus) {
+  const s = STEPS[cur];
+  $('bar').style.width = (cur / LAST * 100) + '%';
+  $('count').textContent = cur ? `${cur} / ${WORK}` : '';
+  $('prev').hidden = cur === 0;
+  const nx = $('next');
+  nx.textContent = cur === 0 ? '시작하기' : s.last ? '교사 화면 열기' : '다음';
+  if (s.intro) {
+    $('tipbox').innerHTML = '';
+    $('chap').textContent = '처음 한 번만 하면 돼요';
+    $('title').textContent = '학생들이 접속할 무료 서버를 만들어요';
+    $('body').innerHTML = `<p>다른 학교 선생님이 어몸어스를 쓰려면, 선생님 구글 계정으로 서버(Firebase)를 하나 만들어야 해요.</p>
+      <ul class="facts">
+        <li><b>걸리는 시간</b><span>10~15분</span></li>
+        <li><b>돈</b><span>들지 않아요. 무료 요금제라 카드 등록도 없어요.</span></li>
+        <li><b>학생 정보</b><span>이름과 이메일을 받지 않아요. 닉네임과 게임 진행만 잠깐 저장해요.</span></li>
+        <li><b>왜 따로 만들어요?</b><span>무료 서버 하나에 동시에 100명까지 들어와요. 학교마다 따로 쓰면 서로 막히지 않아요.</span></li>
+      </ul>
+      <button class="skip" id="skip">서버를 이미 만들었다면 교사 화면 연결로 바로 가요</button>`;
+    $('side').innerHTML = `<div class="plan"><h2>이렇게 진행해요</h2><ol>${CHAPTERS.map((c, i) => {
+      const n = STEPS.filter(x => x.ch === i).length;
+      return `<li><span>${c}<small>화면 ${n}개</small></span></li>`;
+    }).join('')}</ol></div>`;
+    $('skip').onclick = () => go(STEPS.findIndex(x => x.ch === CHAPTERS.length - 1));
+  } else {
+    const inCh = STEPS.filter(x => x.ch === s.ch), k = inCh.indexOf(s) + 1;
+    $('chap').textContent = `${s.ch + 1}단계 ${CHAPTERS[s.ch]} (${k}/${inCh.length})`;
+    $('title').textContent = s.title;
+    let act = '';
+    if (s.link) act += `<a class="btn-weak" href="${s.link[1]}" target="_blank" rel="noopener">${s.link[0]} ${ICON_OUT}</a>`;
+    if (s.copyRules) act += `<button class="btn-weak" id="copy">${ICON_COPY}규칙 복사하기</button><span class="done-msg" id="copied" role="status"></span>`;
+    $('body').innerHTML = s.body + (act ? `<div class="act">${act}</div>` : '');
+    $('tipbox').innerHTML = s.tip ? `<p class="tip">${s.tip}</p>` : '';
+    $('side').innerHTML = `<figure>${frameHTML(s, s.title + ' 화면')}<figcaption>사진을 누르면 크게 볼 수 있어요</figcaption></figure>`;
+    $('side').querySelector('.frame').onclick = openBig;
+    if (s.copyRules) $('copy').onclick = copyRules;
+    const n = STEPS[cur + 1]; if (n?.img) new Image().src = IMG + n.img;   // 다음 사진 미리 받기
+  }
+  if (focus) { window.scrollTo(0, 0); $('title').focus({ preventScroll: true }); }
+}
+
+function go(i) {
+  cur = Math.max(0, Math.min(LAST, i));
+  history.replaceState(null, '', cur ? '#' + cur : location.pathname);
+  render(true);
+}
+function openBig() {
+  const s = STEPS[cur];
+  $('big-body').innerHTML = frameHTML(s, s.title + ' 화면 크게');
+  $('big').showModal();
+}
+async function copyRules() {
+  const msg = $('copied');
+  try {
     const t = await (await fetch('database.rules.json', { cache: 'no-store' })).text();
     try { await navigator.clipboard.writeText(t); }
     catch { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); }
-    document.getElementById('copied').hidden = false;
-  };
+    msg.textContent = '복사했어요. 규칙 칸에 붙여 넣어요';
+  } catch { msg.textContent = '복사하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요'; }
+}
+
+$('prev').onclick = () => go(cur - 1);
+$('next').onclick = () => STEPS[cur].last ? (location.href = 'host.html') : go(cur + 1);
+$('big-close').onclick = () => $('big').close();
+$('big').addEventListener('click', e => { if (e.target === $('big')) $('big').close(); });
+document.addEventListener('keydown', e => {
+  if ($('big').open || e.target.closest('input, textarea')) return;
+  if (e.key === 'ArrowRight') go(cur + 1);
+  else if (e.key === 'ArrowLeft') go(cur - 1);
+});
+cur = Math.max(0, Math.min(LAST, parseInt(location.hash.slice(1)) || 0));
+render(false);
 </script>
 </body>
 </html>

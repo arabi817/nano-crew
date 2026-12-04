@@ -1,7 +1,9 @@
 /* 교사 TV 화면: 멀리서도 보이게 크게 */
 body.host { overflow: auto; touch-action: auto; }
 .view { display: none; min-height: 100vh; }
-body[data-view="start"] .view-start { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px; }
+/* 아래 여백: 화면 아래 가운데 '온라인 서버 연결됨' 표시가 노트북 화면에서 '내 서버 연결하기' 버튼을 가리지 않게 */
+body[data-view="start"] .view-start { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px; box-sizing: border-box; padding: 16px 0 52px; }
+@media (max-height: 720px) { body[data-view="start"] .view-start { gap: 22px; } }
 body[data-view="room"] .view-room { display: flex; flex-direction: column; }
 /* 화면 전환: body[data-hv]에 맞는 칸만 보여요 */
 body[data-hv="lobby"] :is(.hv-play, .hv-meet, .hv-ended):not(.hv-lobby),
