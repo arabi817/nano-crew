@@ -12,6 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
 <!-- 미션 창(게임과 같은 모양)을 쓰려고 게임 공통 스타일을 불러와요. 게임용 화면 잠금은 아래에서 풀어요 -->
 <link rel="stylesheet" href="css/ui.css">
+<link rel="stylesheet" href="css/guide.css">
 <style>
   :root {
     --c-bg: #1c1219; --c-surface: #2b2230; --c-surface-2: #3a2f40; --c-line: #4a3f50;
@@ -145,6 +146,7 @@
   <div class="t-top-in">
     <a class="t-brand" href="#top">어몸어스</a>
     <nav class="t-nav" aria-label="이 페이지 안 이동">
+      <a href="#guide">학생 안내</a>
       <a href="#missions">미션 해 보기</a>
       <a href="#ask">문의</a>
     </nav>
@@ -175,6 +177,13 @@
         <p class="t-why">학교마다 자기 서버를 써서 다른 학교 방과 섞이지 않고, 학생 닉네임과 게임 기록도 선생님 서버에만 남아요.</p>
       </div>
     </div>
+  </section>
+
+  <!-- 학생에게 설명하기: 슬라이드 내용은 js/guide.js, 모양은 css/guide.css -->
+  <section class="t-sec" id="guide">
+    <h2 class="t-h2">학생에게 설명하기</h2>
+    <p class="t-lead">게임 전에 TV에 띄워 한 장씩 넘기며 설명해요. 13장이고 5분쯤 걸려요. 슬라이드를 누르거나 화살표 키, 발표용 리모컨으로 넘겨요.</p>
+    <div id="guide-show"></div>
   </section>
 
   <!-- 미션 미리 해 보기 -->
@@ -235,5 +244,6 @@
 </footer>
 
 <script type="module" src="js/teacher.js"></script>
+<script type="module" src="js/guide.js"></script>
 </body>
 </html>
