@@ -122,12 +122,16 @@ export class MeetingUI {
       const me = this.my.ans;
       box.innerHTML = `<div class="ox-q metal">${esc(m.q.text)}</div>
         ${this.alive ? `<div class="ox-btns"><button class="ox-b o press ${me === 'O' ? 'sel' : ''}" data-a="O">O</button><button class="ox-b x press ${me === 'X' ? 'sel' : ''}" data-a="X">X</button></div>
-          <div class="ox-tip">${me ? '답을 골랐어요. 시간 안에는 바꿀 수 있어요' : `${settingsOf(this.app.meta).oxSec}초 안에 맞히면 이번 회의에서 투표할 수 있어요`}</div>`
+          <div class="ox-tip">${this.my.ansLocked ? '처음 고른 답으로 채점돼요' : me ? '답을 골랐어요. 시간 안에는 바꿀 수 있어요' : `${settingsOf(this.app.meta).oxSec}초 안에 맞히면 이번 회의에서 투표할 수 있어요`}</div>`
           : `<div class="ox-tip">${this.who} 이번 회의를 지켜만 봐요</div>`}`;
       box.querySelectorAll('.ox-b').forEach(b => b.onclick = () => {   // 시간이 끝나기 전까지 다시 골라 바꿀 수 있어요
-        if (this.my.ans === b.dataset.a) return;
-        this.my.ans = b.dataset.a; sfx('click');
-        this.app.db.set(`${P.meet(this.app.code, m.id)}/ans/${this.app.uid}`, this.my.ans);
+        const pick = b.dataset.a;
+        if (this.my.ans === pick || this.my.ansLocked) return;
+        this.my.ans = pick; sfx('click');
+        // 서버가 거절하면(예전 보안 규칙은 답을 한 번만 받아요) 화면도 실제로 채점될 답으로 되돌려요
+        this.app.db.set(`${P.meet(this.app.code, m.id)}/ans/${this.app.uid}`, pick)
+          .then(() => { this.my.ansOk = pick; })
+          .catch(() => { if (this.m?.id !== m.id) return; this.my.ans = this.my.ansOk || null; this.my.ansLocked = !!this.my.ansOk; this.renderOX(); });
         this.renderOX();
       });
     } else {
@@ -142,9 +146,9 @@ export class MeetingUI {
     const ids = Object.keys(this.app.privIds()).filter(id => players[id]);
     ids.sort((a, b) => (g.dead?.[a] ? 1 : 0) - (g.dead?.[b] ? 1 : 0) || byNick(players[a], players[b]));
     const counts = m.result?.counts || {}, voting = m.phase === 'vote', showRes = m.phase === 'result';
-    const mates = this.app.priv?.mates || [];
+    const mates = this.app.priv?.imps || this.app.priv?.mates || [];   // 빨간 이름 (유령이 바이러스 보기를 켰으면 유령에게도)
     // 채팅이 올 때마다 32명 그림을 다시 만들지 않게: 보이는 게 바뀔 때만 다시 그려요
-    const key = JSON.stringify([m.phase, m.caller, ids, voting && Object.keys(this.data.vote).sort(), this.my.vote, this.canVote, showRes && counts, ids.map(id => players[id]?.c + '/' + (players[id]?.hat || 0) + (g.dead?.[id] ? 'd' : ''))]);
+    const key = JSON.stringify([m.phase, m.caller, ids, mates, voting && Object.keys(this.data.vote).sort(), this.my.vote, this.canVote, showRes && counts, ids.map(id => players[id]?.c + '/' + (players[id]?.hat || 0) + (g.dead?.[id] ? 'd' : ''))]);
     if (this.gridKey === key) return; this.gridKey = key;
     this.$('.meet-grid').innerHTML = ids.map(id => {
       const p = players[id], dead = !!g.dead?.[id], voted = !!this.data.vote[id];
@@ -161,7 +165,7 @@ export class MeetingUI {
     const m = this.m, box = this.$('.meet-bottom');
     if (m.phase === 'vote') {
       box.innerHTML = this.canVote
-        ? (this.my.vote ? `<div class="mb-msg">투표했어요: ${this.my.vote === 'skip' ? '건너뛰기' : esc(nickOf(this.app.players[this.my.vote]))} · 다른 칸을 누르면 바꿀 수 있어요</div>${this.my.vote !== 'skip' ? '<button class="btn btn-gray press mb-skip">건너뛰기로 바꾸기</button>' : ''}`
+        ? (this.my.vote ? `<div class="mb-msg">투표했어요: ${this.my.vote === 'skip' ? '건너뛰기' : esc(nickOf(this.app.players[this.my.vote]))}${this.my.voteLocked ? '' : ' · 다른 칸을 누르면 바꿀 수 있어요'}</div>${this.my.vote !== 'skip' && !this.my.voteLocked ? '<button class="btn btn-gray press mb-skip">건너뛰기로 바꾸기</button>' : ''}`
           : `<div class="mb-msg">의심되는 대원을 누르거나</div><button class="btn btn-gray press mb-skip">건너뛰기</button>`)
         : `<div class="mb-msg no">${this.alive ? '이번 회의 투표권 없음' : `${this.who} 투표할 수 없어요`}</div>`;
       box.querySelector('.mb-skip')?.addEventListener('click', () => this.vote('skip'));
@@ -173,10 +177,18 @@ export class MeetingUI {
   }
 
   vote(target) {
-    if (!this.canVote || this.my.vote === target || this.m.phase !== 'vote') return;   // 투표 시간 안에는 바꿀 수 있어요
+    if (!this.canVote || this.my.vote === target || this.m.phase !== 'vote' || this.my.voteLocked) return;   // 투표 시간 안에는 바꿀 수 있어요
     if (target !== 'skip' && this.app.game?.dead?.[target]) return;
     this.my.vote = target; sfx('vote');
-    this.app.db.set(`${P.meet(this.app.code, this.m.id)}/vote/${this.app.uid}`, target);
+    const id = this.m.id;
+    this.app.db.set(`${P.meet(this.app.code, id)}/vote/${this.app.uid}`, target)
+      .then(() => { this.my.voteOk = target; })
+      .catch(() => {   // 예전 보안 규칙인 서버: 처음 투표한 칸이 그대로 세어져요
+        if (this.m?.id !== id) return;
+        this.my.vote = this.my.voteOk || null; this.my.voteLocked = !!this.my.voteOk;
+        if (this.my.voteLocked) this.app.hud?.toast('투표는 처음 고른 칸으로 정해졌어요');
+        this.render();
+      });
     this.render();
   }
 

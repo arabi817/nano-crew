@@ -163,6 +163,7 @@ export class WorldScene extends Phaser.Scene {
     const VB = this.visionR(true);
     if (VB !== this.lastVR) { this.lastVR = VB; this.fitZoom(); }
     const mates = a.priv?.mates || [];
+    const reds = a.priv?.imps || mates;   // 빨간 이름: 바이러스는 동료, 유령은 선생님이 켰을 때 바이러스 전체
     let visible = 0;
     for (const [uid, av] of this.avatars) {
       let m = this.motions.get(uid);
@@ -184,7 +185,7 @@ export class WorldScene extends Phaser.Scene {
       if (playing && dead[uid]) al = ghost ? al * 0.5 : 0; // 유령은 유령끼리만 보여요
       if (playing && a.game?.members && !a.game.members[uid]) al = 0; // 늦게 들어온 구경꾼은 아무에게도 안 보여요
       av.setAlpha(al); if (al > 0) visible++;
-      const col = mates.includes(uid) ? '#ff6b6b' : '#ffffff';   // 글자 색은 바뀔 때만 (setColor는 이름표를 통째로 다시 그려서, 매번 하면 28명×60장/초로 패드가 버벅였어요)
+      const col = reds.includes(uid) ? '#ff6b6b' : '#ffffff';   // 글자 색은 바뀔 때만 (setColor는 이름표를 통째로 다시 그려서, 매번 하면 28명×60장/초로 패드가 버벅였어요)
       if (av.labelCol !== col) { av.labelCol = col; av.label.setColor(col); }
       av.dist = d;
       av.setFx(playing && !dead[uid] ? this.vis[uid] : null);

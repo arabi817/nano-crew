@@ -161,8 +161,10 @@ function openRoom(c) {
   };
   $('#btn-map').onclick = () => judge.setMap(settingsOf(judge.meta).map === 'big' ? 'small' : 'big');
   $('#btn-meetmap').onclick = () => judge.setMeetMap(!settingsOf(judge.meta).meetMap);
+  $('#btn-ghostsee').onclick = () => judge.setGhostSee(!settingsOf(judge.meta).ghostSee);
   $('#btn-chatmode').onclick = () => judge.setChatMode(settingsOf(judge.meta).chat === 'free' ? 'template' : 'free');
   $('#hm-more').onclick = () => judge.extendTalk(30);
+  $('#hm-endtalk').onclick = () => judge.endTalk();
   $('#btn-people').onclick = openPeople;
   $('#btn-end').onclick = endRoom;
   $('#btn-mute').onclick = () => { setMuted(!muted); $('#btn-mute').textContent = muted ? '소리 꺼짐' : '소리 켜짐'; };
@@ -217,6 +219,8 @@ function drawRoster() {
   $('#btn-chatmode').classList.toggle('on', free);
   const mm = !!settingsOf(judge.meta).meetMap;
   $('#btn-meetmap').textContent = `회의 때 지도: ${mm ? '보임' : '숨김'}`; $('#btn-meetmap').classList.toggle('on', mm);
+  const gs = !!settingsOf(judge.meta).ghostSee;
+  $('#btn-ghostsee').textContent = `유령이 바이러스 보기: ${gs ? '켬' : '끔'}`; $('#btn-ghostsee').classList.toggle('on', gs);
   drawMyOXBtn();
   const list = Object.entries(players).sort((a, b) => byNick(a[1], b[1]));
   const real = list.filter(([id]) => !isBot(id)), bots = list.length - real.length;
@@ -283,6 +287,7 @@ function drawSpeak(m) {
   $('#hm-hand').classList.toggle('on', hand);
   const talk = m.phase === 'discuss' || m.phase === 'vote';
   $('#hm-more').style.visibility = talk ? '' : 'hidden';
+  $('#hm-endtalk').style.display = m.phase === 'discuss' ? '' : 'none';
   const sp = talk && m.speaker && now < m.speaker.until ? m.speaker : null;
   const order = Object.entries(m.hands || {}).filter(([, t]) => t).sort((a, b) => a[1] - b[1]).map(e => e[0]).filter(id => players[id]);
   const k = JSON.stringify([m.phase, sp?.u, sp?.until, hand, order]);

@@ -227,7 +227,11 @@ async function enterGame(rejoin) {
     renderHostBox();
   });
   db.onValue(P.doneOf(code, uid), v => { app.done = v || {}; refreshTasks(); });   // 내 것만 받아요 (예전엔 누가 미션 하나 끝낼 때마다 전원 목록을 32대가 다 받았어요)
-  db.onValue(P.privOf(code, uid), v => { app.priv = v; refreshTasks(); maybeReveal(); });
+  db.onValue(P.privOf(code, uid), v => {
+    const sees = !!v?.imps && !app.priv?.imps;   // 유령이 바이러스 보기(선생님 설정)로 명단을 막 받았을 때
+    app.priv = v; refreshTasks(); maybeReveal();
+    if (sees) app.hud.toast('유령이라 바이러스가 빨간 이름으로 보여요. 살아 있는 친구에게는 비밀이에요');
+  });
   db.onValue(P.game(code), onGame);
   if (rejoin) app.hud.toast('다시 들어왔어요! 같은 캐릭터로 이어서 해요');
   if (new URLSearchParams(location.search).has('debug')) startDebug();
@@ -453,7 +457,8 @@ function refreshTasks() {
     const S = M.steps[Math.min(step, n - 1)];
     return { id, title: M.title, step, n, spot: S.spot, spots: S.spots, room: roomName(SPOTS[S.spot].room), done: step >= n };
   });
-  app.hud?.setTasks(app.tasks, { fake, dead: app.amDead() });
+  const imps = app.amDead() && app.priv?.imps ? app.priv.imps.map(id => nickOf(app.players[id])).filter(Boolean) : null;
+  app.hud?.setTasks(app.tasks, { fake, dead: app.amDead(), imps });
   app.hud?.setRole(app.priv?.role, app.amDead());
   showSpectate(app.isSpectator());
   if (app.scene?.ready) {

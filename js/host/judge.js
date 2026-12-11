@@ -114,6 +114,7 @@ export class Judge {
       [`game/dead/${target}`]: true,
       [`game/bodies/${target}`]: `${Math.round(b.x)},${Math.round(b.y)}`,
       [`private/${uid}/killReadyAt`]: me.killReadyAt,
+      ...this.ghostImps(target),
     });
     this.checkWin();
   }
@@ -253,6 +254,7 @@ export class Judge {
       if (ejected) {
         (this.game.dead ||= {})[ejected] = true;
         upd[`game/dead/${ejected}`] = true; upd[`game/ejected/${ejected}`] = true;
+        Object.assign(upd, this.ghostImps(ejected));
         if (s.revealOnEject) { result.wasImp = this.roleOf(ejected) === 'imp'; result.impLeft = this.impLeft(); }
       }
       upd['game/meeting/result'] = result;
@@ -328,6 +330,15 @@ export class Judge {
   // 회의 채팅 방식 (대기실에서 고름. 게임 중에 바꿔도 다음 화면부터 적용)
   // 맵은 대기실에서만 바꿀 수 있어요 (게임 중에 바꾸면 모두의 위치가 어긋나요)
   setMap(id) { if (this.meta?.state === 'lobby' && ['small', 'big'].includes(id)) this.db.set(`${this.R}/meta/settings/map`, id); }
+  // 유령이 바이러스 보기: 게임 중에 켜면 이미 쓰러진 크루원에게도 바로 보내고, 끄면 거둬들여요
+  setGhostSee(on) {
+    on = !!on; const upd = { 'meta/settings/ghostSee': on };
+    if (this.meta?.state === 'playing') for (const id of this.ids()) if (!this.alive(id) && this.roleOf(id) === 'crew') upd[`private/${id}/imps`] = on ? this.impIds() : null;
+    this.db.update(this.R, upd);
+  }
+  // 쓰러진 크루원에게 줄 바이러스 명단 (private/{uid}는 본인과 선생님만 읽을 수 있어요)
+  ghostImps(id) { return this.s.ghostSee && this.roleOf(id) === 'crew' ? { [`private/${id}/imps`]: this.impIds() } : {}; }
+  impIds() { return this.ids().filter(id => this.roleOf(id) === 'imp'); }
   setMeetMap(on) { this.db.set(`${this.R}/meta/settings/meetMap`, !!on); }   // 회의 때 지도 (언제든 바꿀 수 있어요)
   setChatMode(mode) { this.db.set(`${this.R}/meta/settings/chat`, mode === 'free' ? 'free' : 'template'); }
   giveFloor(uid) {
@@ -338,6 +349,11 @@ export class Judge {
     });
   }
   endFloor() { if (this.game.meeting) this.db.set(`${this.R}/game/meeting/speaker`, null); }
+  // 토론 끝내기: 토론 시간이 남아도 바로 투표로 넘어가요
+  endTalk() {
+    const m = this.game.meeting;
+    if (m?.phase === 'discuss' && !this.meta?.paused && this.meta?.state === 'playing') this.step(m, 'discuss');
+  }
   extendTalk(sec = 30) {
     const m = this.game.meeting; if (!m || (m.phase !== 'discuss' && m.phase !== 'vote')) return;
     this.db.set(`${this.R}/game/meeting/endsAt`, m.endsAt + sec * 1000);
