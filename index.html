@@ -19,7 +19,7 @@
 <!-- 1. 방 코드 -->
 <section id="page-join" class="screen-page bg-body" hidden>
   <div class="join-wrap">
-    <h1 class="logo">어몸어스<small>몸속 대작전 · 동물과 에너지</small></h1>
+    <h1 class="logo">어몸어스<small>몸속 대작전, 동물과 에너지</small></h1>
     <!-- 고르기: 선생님과 / 친구들끼리 -->
     <div id="join-choose" class="metal join-box">
       <button id="go-back-room" class="btn btn-green press join-big" hidden></button>
@@ -38,6 +38,11 @@
       <input id="code-input" class="code-input" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000">
       <button class="btn btn-yellow press" type="submit">들어가기</button>
       <p id="code-msg" class="msg"></p>
+      <!-- 선생님 방일 때만: 이 페이지 안에서 카메라로 TV의 QR 찍기 (js/ui/qrscan.js) -->
+      <div class="join-qr" id="join-qr">
+        <div class="join-or">또는</div>
+        <button id="btn-qr-scan" class="btn btn-gray press join-qr-btn" type="button">QR 찍어서 들어가기</button>
+      </div>
       <button class="join-back press" type="button">← 처음으로</button>
     </form>
   </div>

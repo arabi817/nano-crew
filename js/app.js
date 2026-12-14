@@ -21,6 +21,7 @@ import { settingsOf, settingsHTML, VISION_NAME } from './common/rules.js';
 import { MAP_NAME } from './map/map.js';
 import { MeetingUI } from './game/meeting.js';
 import { showRoleReveal, showKilled, showEnd, hideEnd, setPaused, fakeTask } from './game/screens.js';
+import { openQRScan } from './ui/qrscan.js';
 
 const app = window.NC = {
   db: null, code: null, uid: null, players: {}, myPlayer: null, phase: 'lobby',
@@ -59,7 +60,12 @@ async function boot() {
   $('#code-form').onsubmit = e => { e.preventDefault(); tryCode($('#code-input').value.trim()); };
   // 첫 화면: 선생님과 함께하기 / 친구들끼리 하기(방 만들기 · 친구 방 들어가기)
   const step = id => ['join-choose', 'join-friends', 'code-form'].forEach(k => { $('#' + k).hidden = k !== id; });
-  const codeStep = label => { $('#code-form .join-label').textContent = label; say('#code-msg', ''); step('code-form'); setTimeout(() => $('#code-input').focus(), 50); };
+  const codeStep = label => { $('#code-form .join-label').textContent = label; $('#join-qr').hidden = label === '친구 방 코드'; say('#code-msg', ''); step('code-form'); setTimeout(() => $('#code-input').focus(), 50); };
+  // QR 찍어서 들어가기: 읽은 방(과 선생님 서버)으로 이 페이지를 다시 열어요. 같은 브라우저라 원래 사람 그대로예요
+  $('#btn-qr-scan').onclick = () => openQRScan({ onRoom: ({ room, srv }) => {
+    const u = new URLSearchParams({ room }); if (srv) u.set('srv', srv); if (app.db.mode === 'local') u.set('local', '1');
+    location.href = location.pathname + '?' + u;
+  } });
   $('#go-teacher').onclick = () => codeStep('선생님 방 코드');
   $('#go-friends').onclick = () => step('join-friends');
   $('#btn-friend-join').onclick = () => codeStep('친구 방 코드');

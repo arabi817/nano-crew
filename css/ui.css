@@ -748,7 +748,20 @@ body.sab-comms #task-list { display: none; }
 /* ── 첫 화면: 선생님과 함께하기 / 친구들끼리 하기 ── */
 .join-big { font-size: 26px; padding: 16px 12px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .join-big small { font-family: var(--body); font-size: 14px; font-weight: 700; opacity: .8; }
-.join-back { align-self: center; background: none; border: 0; color: #cfd6da; font-family: var(--body); font-size: 15px; font-weight: 700; cursor: pointer; padding: 4px 8px; }
+/* 방 코드 화면의 'QR 찍어서 들어가기'와 카메라 창 (js/ui/qrscan.js) */
+.join-qr { display: flex; flex-direction: column; gap: 14px; }
+.join-or { display: flex; align-items: center; gap: 12px; color: #cfd6da; font-weight: 700; font-size: 15px; }
+.join-or::before, .join-or::after { content: ''; flex: 1; height: 3px; border-radius: 2px; background: var(--metal-lo); }
+.join-qr-btn { font-size: 22px; }
+.qs-ov { position: fixed; inset: 0; z-index: 300; background: #000; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.qs-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.qs-frame { position: relative; width: min(72vw, 52vh, 340px); aspect-ratio: 1; border: 5px solid var(--yellow); border-radius: 20px; box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .55); }
+.qs-top { position: absolute; z-index: 1; top: max(env(safe-area-inset-top), 18px); left: 16px; right: 16px; text-align: center;
+  font-family: var(--title); font-size: 24px; color: #fff; -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; }
+.qs-msg { position: absolute; z-index: 1; left: 16px; right: 16px; bottom: calc(max(env(safe-area-inset-bottom), 18px) + 86px); margin: 0;
+  text-align: center; font-size: 17px; font-weight: 700; color: #fff; text-shadow: 0 2px 4px #000; min-height: 1.4em; }
+.qs-bottom { position: absolute; z-index: 1; left: 0; right: 0; bottom: max(env(safe-area-inset-bottom), 18px); display: flex; justify-content: center; }
+.join-back { min-height: 44px; align-self: center; background: none; border: 0; color: #cfd6da; font-family: var(--body); font-size: 15px; font-weight: 700; cursor: pointer; padding: 4px 8px; }
 
 /* ── 방장 칸 (대기실·판 끝) ── */
 .host-box { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 80; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; padding: 10px 14px; max-width: calc(100% - 24px); }
