@@ -166,6 +166,7 @@ function openRoom(c) {
   $('#hm-more').onclick = () => judge.extendTalk(30);
   $('#hm-endtalk').onclick = () => judge.endTalk();
   $('#btn-people').onclick = openPeople;
+  $('#btn-qr').onclick = openQR;
   $('#btn-end').onclick = endRoom;
   $('#btn-mute').onclick = () => { setMuted(!muted); $('#btn-mute').textContent = muted ? '소리 꺼짐' : '소리 켜짐'; };
   setInterval(tickTime, 250);
@@ -359,6 +360,27 @@ function openPeople() {
   });
 }
 
+// 게임 중에 다시 띄우는 QR: 창이 꺼진 학생이 같은 기기, 같은 브라우저로 찍으면 원래 역할과 미션으로 돌아와요.
+// (익명 로그인이 그 브라우저에 남아 있어서 같은 uid로 들어와요. 다른 브라우저면 새 사람이라 이번 판은 구경꾼)
+function openQR() {
+  if (!code) return;
+  const url = studentURL(), local = db.mode === 'local';
+  openSheet({
+    title: '다시 들어오는 QR',
+    html: `<div class="qrs">${local
+      ? '<p class="sheet-p">혼자 시험 모드에서는 이 컴퓨터의 창으로만 들어올 수 있어요.</p><button class="btn btn-yellow press qrs-open">학생 창 열기</button>'
+      : '<canvas class="qrs-qr" role="img" aria-label="방에 들어오는 QR"></canvas>'}
+      <div class="qrs-code">방 코드 <b>${esc(code)}</b></div>
+      <p class="qrs-p">창이 꺼진 학생은 <b>처음 들어온 그 기기, 그 브라우저</b>로 찍으면 원래 자리로 돌아와요.</p>
+      <p class="qrs-p dim">새로 들어온 학생은 이번 판은 구경하고 다음 판부터 함께해요.</p></div>`,
+    onMount: ov => {
+      ov.querySelector('.sheet').classList.add('sheet-qr');
+      if (local) ov.querySelector('.qrs-open').onclick = () => window.open(url, '_blank', 'noopener');
+      else drawQR(url, ov.querySelector('.qrs-qr'));
+    },
+  });
+}
+
 async function kick(id) {
   const p = judge.players[id]; if (!p) return;
   if (!confirm(`${nickOf(p)}을(를) 방에서 내보낼까요?`)) return;
@@ -499,9 +521,9 @@ function openMyOXSheet() {
 
 function alertSheet(text) { openSheet({ title: '알림', html: `<p class="sheet-p">${esc(text)}</p>` }); }
 
-function drawQR(text) {
+function drawQR(text, cv = $('#qr')) {
   const qr = qrcode(0, 'M'); qr.addData(text); qr.make();
-  const n = qr.getModuleCount(), cell = 10, m = 3, cv = $('#qr');
+  const n = qr.getModuleCount(), cell = 10, m = 3;
   cv.width = cv.height = (n + m * 2) * cell;
   const ctx = cv.getContext('2d');
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.fillStyle = '#1a1018';

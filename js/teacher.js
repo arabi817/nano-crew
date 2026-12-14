@@ -26,6 +26,21 @@ const FIXES = [
   ...['lights', 'comms'].map(k => ({ id: 'sab:' + k, title: `${SAB[k].name} 고치기`, sub: SAB[k].fix, mount: SAB_FIX[k], learn: plain(SAB[k].guide) })),
 ];
 
+// ── 탭: 시작하기, 학생 안내, 미션, 문의 ──
+// 주소 # 으로 기억해서 teacher.html#guide 같은 링크와 뒤로 가기가 그대로 돼요. 처음 탭은 teacher.html 안의 짧은 스크립트가 정해요.
+const TABS = ['start', 'guide', 'missions', 'ask'];
+const tabOf = () => { const h = location.hash.slice(1); return TABS.includes(h) ? h : h === 'inbox-sec' ? 'ask' : 'start'; };
+function showTab(top = true) {
+  const t = tabOf();
+  document.body.dataset.tab = t;
+  document.querySelectorAll('.t-nav a').forEach(a => a.dataset.tab === t ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (top) scrollTo(0, 0);
+}
+function goTab(t) { if (location.hash !== '#' + t) history.pushState(null, '', '#' + t); showTab(); }
+addEventListener('hashchange', () => showTab());
+addEventListener('popstate', () => showTab());
+showTab(false);
+
 // ── 미션 미리 해 보기 ──
 function play({ key, title, sub, note, big, mount }) {
   openPanel({ title, sub, note, big, mount, onSuccess: () => { tried.add(key); drawMissions(); } });
@@ -74,7 +89,7 @@ function drawMissions() {
   document.querySelectorAll('[data-ask]').forEach(b => b.onclick = () => {
     $('#ask-mission').value = b.dataset.ask;
     if (!$('#ask-thanks').hidden) resetForm();
-    $('#ask').scrollIntoView();
+    goTab('ask');
     $('#ask-text').focus({ preventScroll: true });
   });
 }

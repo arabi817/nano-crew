@@ -35,11 +35,30 @@
 
   /* 맨 위 막대 */
   .t-top { position: sticky; top: 0; z-index: 5; background: var(--c-bg); }
-  .t-top-in { max-width: var(--max); margin: 0 auto; padding: 6px 20px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .t-brand { font-family: Jua, sans-serif; font-size: 1.25rem; color: var(--c-accent); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
-  .t-nav { display: flex; gap: 4px; }
+  .t-top-in { max-width: var(--max); margin: 0 auto; padding: 6px 20px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "brand nav go"; align-items: center; gap: 8px; }
+  .t-brand { grid-area: brand; font-family: Jua, sans-serif; font-size: 1.25rem; color: var(--c-accent); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+  .t-nav { grid-area: nav; justify-self: end; display: flex; gap: 4px; min-width: 0; }
   .t-nav a { color: var(--c-text-2); text-decoration: none; font-weight: 700; min-height: 44px; padding: 0 12px; border-radius: 10px; display: inline-flex; align-items: center; }
   .t-nav a:hover { background: var(--c-surface); color: var(--c-text); }
+  /* 탭: 한 번에 한 칸만 보여요 (고른 탭은 진한 글자와 면, 강조색은 안 써요) */
+  .t-nav a[aria-current="page"] { background: var(--c-surface); color: var(--c-text); }
+  body[data-tab] .t-sec[data-tab] { display: none; }
+  body[data-tab="start"] .t-sec[data-tab="start"],
+  body[data-tab="guide"] .t-sec[data-tab="guide"],
+  body[data-tab="missions"] .t-sec[data-tab="missions"],
+  body[data-tab="ask"] .t-sec[data-tab="ask"]:not([hidden]) { display: block; }
+  /* 게임 화면 바로 가기: 교사 화면, 학생 화면 (같은 무게라서 둘 다 연한 노랑) */
+  .t-go { grid-area: go; display: flex; gap: 8px; }
+  .t-go a { min-height: 44px; padding: 0 14px; border-radius: 10px; background: var(--c-accent-weak); color: var(--c-accent); font-weight: 700; text-decoration: none; white-space: nowrap; display: inline-flex; align-items: center; }
+  .t-go a:hover { background: rgba(255, 204, 51, .24); }
+  /* 휴대폰: 첫 줄은 이름과 바로 가기, 둘째 줄은 페이지 안 이동 */
+  @media (max-width: 743px) {
+    html { scroll-padding-top: 108px; }
+    .t-top-in { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "brand go" "nav nav"; row-gap: 0; padding: 4px 20px 6px; }
+    .t-go { justify-self: end; }
+    .t-nav { justify-self: start; margin-left: -12px; }
+  }
+  @media (max-width: 359px) { .t-go a { padding: 0 10px; } .t-nav a { padding: 0 8px; } .t-nav { margin-left: -8px; } }
 
   .t-main { max-width: var(--max); margin: 0 auto; padding: 4px 20px 24px; }
   .t-sec { padding: 28px 0 12px; }
@@ -124,6 +143,7 @@
   .t-foot p { margin: 0; }
 
   @media (min-width: 744px) {
+    .t-go { margin-left: 8px; }
     .t-h1 { font-size: 2.25rem; }
     .t-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .t-send .t-btn-main { flex: none; min-width: 12rem; }
@@ -142,20 +162,27 @@
 </style>
 </head>
 <body class="tp">
+<!-- 탭을 먼저 정해서, 모든 칸이 잠깐 다 보였다가 사라지지 않게 해요 (탭 바꾸기는 js/teacher.js) -->
+<script>(function () { var h = location.hash.slice(1); document.body.dataset.tab = ['guide', 'missions', 'ask'].indexOf(h) >= 0 ? h : h === 'inbox-sec' ? 'ask' : 'start'; })();</script>
 <header class="t-top">
   <div class="t-top-in">
     <a class="t-brand" href="#top">어몸어스</a>
-    <nav class="t-nav" aria-label="이 페이지 안 이동">
-      <a href="#guide">학생 안내</a>
-      <a href="#missions">미션 해 보기</a>
-      <a href="#ask">문의</a>
+    <nav class="t-nav" aria-label="안내 페이지 탭">
+      <a href="#start" data-tab="start">시작하기</a>
+      <a href="#guide" data-tab="guide">학생 안내</a>
+      <a href="#missions" data-tab="missions">미션</a>
+      <a href="#ask" data-tab="ask">문의</a>
+    </nav>
+    <nav class="t-go" aria-label="게임 화면 열기">
+      <a href="host.html">교사 화면</a>
+      <a href="index.html">학생 화면</a>
     </nav>
   </div>
 </header>
 
 <main class="t-main" id="top">
   <!-- 게임 소개와 시작 방법 -->
-  <section class="t-sec">
+  <section class="t-sec" id="start" data-tab="start">
     <h1 class="t-h1">몸속 탐사대 추리 게임, 어몸어스</h1>
     <!-- 휴대폰: 소개 → 시작 순서 → 단원과 준비물 (시작 버튼이 첫 화면에 보이게) / 넓은 화면: 왼쪽 소개와 준비물, 오른쪽 시작 순서 -->
     <div class="t-intro">
@@ -180,14 +207,14 @@
   </section>
 
   <!-- 학생에게 설명하기: 슬라이드 내용은 js/guide.js, 모양은 css/guide.css -->
-  <section class="t-sec" id="guide">
+  <section class="t-sec" id="guide" data-tab="guide">
     <h2 class="t-h2">학생에게 설명하기</h2>
     <p class="t-lead">게임 전에 TV에 띄워 한 장씩 넘기며 설명해요. 13장이고 5분쯤 걸려요. 슬라이드를 누르거나 화살표 키, 발표용 리모컨으로 넘겨요.</p>
     <div id="guide-show"></div>
   </section>
 
   <!-- 미션 미리 해 보기 -->
-  <section class="t-sec" id="missions">
+  <section class="t-sec" id="missions" data-tab="missions">
     <h2 class="t-h2">미션 미리 해 보기</h2>
     <p class="t-lead">게임 속 미션 창을 그대로 열어요. 점수나 기록은 남지 않아요. 이상한 곳이 있으면 카드 아래 '이 미션 문의하기'로 알려 주세요.</p>
     <div class="t-key">
@@ -200,7 +227,7 @@
   </section>
 
   <!-- 문의 -->
-  <section class="t-sec" id="ask">
+  <section class="t-sec" id="ask" data-tab="ask">
     <h2 class="t-h2">문의</h2>
     <p class="t-lead">틀린 과학 내용, 고쳐야 할 점, 바라는 점을 알려 주세요. 만든 사람이 읽고 고쳐요.</p>
     <form class="t-form" id="ask-form" novalidate>
@@ -231,7 +258,7 @@
   </section>
 
   <!-- 받은 문의: 기본 서버 암호로 등록한 컴퓨터(만든 사람)에서만 보여요 -->
-  <section class="t-sec" id="inbox-sec" hidden>
+  <section class="t-sec" id="inbox-sec" data-tab="ask" hidden>
     <h2 class="t-h2" id="inbox-h">받은 문의</h2>
     <p class="t-lead">여진T 선생님 컴퓨터라서 보여요. 초대 링크로 들어온 선생님이나 다른 선생님 화면에는 나오지 않아요.</p>
     <div class="t-inbox" id="inbox"></div>

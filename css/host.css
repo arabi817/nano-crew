@@ -106,6 +106,15 @@ body[data-hv="ended"] :is(.hv-lobby, .hv-play, .hv-meet):not(.hv-ended) { displa
 .qr-local p { font-size: 20px; font-weight: 700; }
 .qr-code { font-family: var(--title); font-size: 110px; line-height: 1; color: #9fffc4; letter-spacing: 12px; -webkit-text-stroke: 12px var(--ink); paint-order: stroke fill; }
 .qr-url { font-size: 15px; word-break: break-all; opacity: .85; }
+/* 게임 중에 띄우는 QR 창 (다시 들어오기) */
+.sheet.sheet-qr { width: min(760px, 96vw); }
+.qrs { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.qrs-qr { width: min(100%, 56vh, 520px); aspect-ratio: 1; background: #fff; border: 5px solid var(--ink); border-radius: 10px; image-rendering: pixelated; }
+.qrs-code { font-size: 26px; font-weight: 700; }
+.qrs-code b { font-family: var(--title); font-size: 56px; font-weight: 400; color: #9fffc4; letter-spacing: 6px; margin-left: 10px; vertical-align: middle; }
+.qrs-p { font-size: 20px; font-weight: 700; line-height: 1.45; margin: 0; }
+.qrs-p b { color: #ffcc33; }
+.qrs-p.dim { font-size: 18px; font-weight: 500; opacity: .9; }
 .host-set { align-self: stretch; background: rgba(20, 14, 20, .55); border: 4px solid var(--ink); border-radius: 10px; text-align: left; }
 .host-set .set-h { font-size: 24px; }
 .host-set .set-tb { display: block; width: 100%; font-size: clamp(13px, 1.2vw, 20px); columns: 2; column-gap: 24px; }
